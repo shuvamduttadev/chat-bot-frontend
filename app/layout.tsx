@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import AIWidget from "@/components/AIWidget";
+import { dark, neobrutalism, shadesOfPurple } from '@clerk/ui/themes'
 
 export const metadata: Metadata = {
   title: "Create Next App",
