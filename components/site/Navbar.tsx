@@ -1,7 +1,10 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Users, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 
 const links = ["Pricing", "Blog", "Download", "Customers", "Contact"];
 
@@ -17,10 +20,10 @@ const Navbar = () => {
     <>
       <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-background/70 border-b border-border/50">
         <nav className="container flex h-16 items-center justify-between">
-          <a href="#" className="flex items-center gap-2 font-semibold text-lg">
+          <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
             <Users className="h-5 w-5" strokeWidth={2.25} />
             Beside
-          </a>
+          </Link>
           <div className="hidden md:flex items-center gap-8">
             {links.map((l) => (
               <a key={l} href={`#${l.toLowerCase()}`} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -29,11 +32,17 @@ const Navbar = () => {
             ))}
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <Button variant="ghost" size="sm">Log in</Button>
-            <Button size="sm" className="rounded-full">Sign up</Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">Log in</Link>
+            </Button>
+            <Button asChild size="sm" className="rounded-full">
+              <Link href="/signup">Sign up</Link>
+            </Button>
           </div>
           <div className="md:hidden flex items-center gap-3">
-            <Button size="sm" className="rounded-full px-4 h-9">Try for Free</Button>
+            <Button asChild size="sm" className="rounded-full px-4 h-9">
+              <Link href="/signup">Try for Free</Link>
+            </Button>
             {!open && (
               <button onClick={() => setOpen(true)} aria-label="Open menu" className="p-1">
                 <Menu className="h-6 w-6" />
@@ -58,12 +67,16 @@ const Navbar = () => {
           {/* Navbar row */}
           <div className="h-16 border-b border-border/50 flex items-center px-4">
             <div className="w-full flex items-center justify-between">
-              <a href="#" className="flex items-center gap-2 font-semibold text-lg">
+              <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2 font-semibold text-lg">
                 <Users className="h-5 w-5" strokeWidth={2.25} />
                 Beside
-              </a>
+              </Link>
               <div className="flex items-center gap-3">
-                <Button size="sm" className="rounded-full px-4 h-9">Try for Free</Button>
+                <Button asChild size="sm" className="rounded-full px-4 h-9">
+                  <Link href="/signup" onClick={() => setOpen(false)}>
+                    Try for Free
+                  </Link>
+                </Button>
                 <button onClick={() => setOpen(false)} aria-label="Close menu" className="p-1">
                   <X className="h-6 w-6" />
                 </button>
@@ -85,6 +98,19 @@ const Navbar = () => {
                 </a>
               ))}
             </nav>
+
+            <div className="mt-10 flex items-center gap-3">
+              <Button asChild variant="outline" className="rounded-full border-border/60">
+                <Link href="/login" onClick={() => setOpen(false)}>
+                  Log in
+                </Link>
+              </Button>
+              <Button asChild className="rounded-full">
+                <Link href="/signup" onClick={() => setOpen(false)}>
+                  Sign up
+                </Link>
+              </Button>
+            </div>
           </div>
         </div>,
         document.body
