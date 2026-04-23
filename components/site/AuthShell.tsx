@@ -51,28 +51,25 @@ export default function AuthShell({
             </div>
           </div>
 
-          <div className="relative">
-            <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-b from-secondary/40 to-background blur-2xl" />
-            <div className="rounded-[2rem] border border-border/50 bg-card/90 p-6 shadow-card backdrop-blur-md md:p-8">
-              <div className="space-y-2">
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                  {title}
-                </h2>
-                <p className="text-sm text-muted-foreground">{subtitle}</p>
-              </div>
+          <div className="mx-auto w-full max-w-md">
+            {/* <div className="space-y-2">
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                {title}
+              </h2>
+              <p className="text-sm text-muted-foreground">{subtitle}</p>
+            </div> */}
 
-              <div className="mt-6">{children}</div>
+            <div className="mt-6">{children}</div>
 
-              <p className="mt-6 text-sm text-muted-foreground">
-                {footerHint}{" "}
-                <Link
-                  href={footerLinkHref}
-                  className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
-                >
-                  {footerLinkText}
-                </Link>
-              </p>
-            </div>
+            {/* <p className="mt-6 text-sm text-muted-foreground">
+              {footerHint}{" "}
+              <Link
+                href={footerLinkHref}
+                className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
+              >
+                {footerLinkText}
+              </Link>
+            </p> */}
           </div>
         </div>
       </section>
@@ -81,4 +78,3 @@ export default function AuthShell({
     </main>
   );
 }
-

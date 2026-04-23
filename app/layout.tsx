@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-// import "./App.css";
-// import "./index.css";
+import { ClerkProvider } from "@clerk/nextjs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import AIWidget from "@/components/AIWidget";
@@ -22,8 +21,10 @@ export default function RootLayout({
       className={cn("h-full", "antialiased", "font-sans")}
     >
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
-        <AIWidget />
+        <ClerkProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+          <AIWidget />
+        </ClerkProvider>
       </body>
     </html>
   );
