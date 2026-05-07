@@ -119,19 +119,3 @@
   .shadow-card { box-shadow: var(--shadow-card); }
   .shadow-elegant { box-shadow: var(--shadow-elegant); }
 }
-
-
-/* Only remove shadows, don't touch borders on children */
-.cl-cardBox,
-.cl-card,
-.cl-rootBox,
-.cl-signIn-root,
-.cl-signUp-root {
-  box-shadow: none !important;
-}
-
-/* Restore input styles explicitly */
-.cl-formFieldInput {
-  border: 1px solid #e5e5e5 !important;
-  box-shadow: none !important;
-}
