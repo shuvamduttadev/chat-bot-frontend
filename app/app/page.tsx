@@ -38,7 +38,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings } from "lucide-react"
-import { useUser, useClerk } from "@clerk/nextjs"
 
 interface AppItem {
   id: string
@@ -50,8 +49,6 @@ export default function DashboardPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [newAppName, setNewAppName] = useState("")
   const router = useRouter()
-  const { user } = useUser()
-  const { signOut } = useClerk()
 
   const createApp = () => {
     const trimmedName = newAppName.trim()

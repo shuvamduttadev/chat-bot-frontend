@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+// import { Button } from "@/components/ui/button";
 import { Calendar } from "lucide-react";
 
 const cols = [
@@ -11,7 +11,7 @@ const cols = [
 const Footer = () => (
   <footer className="border-t border-border bg-secondary/30">
     <div className="container py-16">
-      <div className="grid md:grid-cols-2 gap-10 items-center pb-12 border-b border-border">
+      {/* <div className="grid md:grid-cols-2 gap-10 items-center pb-12 border-b border-border">
         <div>
           <h3 className="text-3xl md:text-4xl font-bold">Smarter, simpler scheduling</h3>
           <p className="mt-3 text-muted-foreground">A fully customizable scheduling experience for individuals and teams.</p>
@@ -20,7 +20,7 @@ const Footer = () => (
           <Button size="lg" variant="outline" className="rounded-full">Log in</Button>
           <Button size="lg" className="rounded-full">Sign up</Button>
         </div>
-      </div>
+      </div> */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-8 py-12">
         <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-2 font-semibold">

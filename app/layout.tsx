@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { ClerkProvider } from "@clerk/nextjs";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import AIWidget from "@/components/AIWidget";
-import { dark, neobrutalism, shadesOfPurple } from '@clerk/ui/themes'
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -22,10 +20,8 @@ export default function RootLayout({
       className={cn("h-full", "antialiased", "font-sans")}
     >
       <body className="min-h-full flex flex-col">
-        <ClerkProvider>
-          <TooltipProvider>{children}</TooltipProvider>
-          <AIWidget />
-        </ClerkProvider>
+        <TooltipProvider>{children}</TooltipProvider>
+        <AIWidget />
       </body>
     </html>
   );

@@ -13,12 +13,12 @@ export default function AuthShell({
   footerLinkText,
   className,
 }: {
-  title: string;
-  subtitle: string;
+  title?: string;
+  subtitle?: string;
   children: React.ReactNode;
-  footerHint: string;
-  footerLinkHref: string;
-  footerLinkText: string;
+  footerHint?: string;
+  footerLinkHref?: string;
+  footerLinkText?: string;
   className?: string;
 }) {
   return (
