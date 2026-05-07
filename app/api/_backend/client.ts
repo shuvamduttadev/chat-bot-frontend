@@ -8,10 +8,8 @@ export function getBackendBaseUrl() {
 }
 
 async function safeReadJson(response: Response): Promise<JsonValue | null> {
-  const text = await response.text().catch(() => "")
-  if (!text) return null
   try {
-    return JSON.parse(text) as JsonValue
+    return (await response.json()) as JsonValue
   } catch {
     return null
   }
@@ -30,6 +28,7 @@ function getErrorMessage(payload: unknown): string {
 
 export async function backendPostForm<TResponse>(path: string, form: URLSearchParams): Promise<TResponse> {
   const base = getBackendBaseUrl()
+  console.log("Making POST request to backend:", { url: `${base}${path}`, form: Object.fromEntries(form.entries()) })
   const response = await fetch(`${base}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -37,7 +36,8 @@ export async function backendPostForm<TResponse>(path: string, form: URLSearchPa
     cache: "no-store",
   })
 
-  const payload = await safeReadJson(response)
+  const payload = await response.json()
+  console.log("Response from backend:", { path, payload })
   if (!response.ok) {
     const { BackendApiError } = await import("./types")
     throw new BackendApiError(getErrorMessage(payload), response.status, payload)
