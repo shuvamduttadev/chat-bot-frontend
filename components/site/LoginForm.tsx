@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
-import { loginAction, type AuthActionState } from "@/app/actions/auth";
+import { loginAction, type AuthActionState } from "@/actions/auth.actions";
 
 export default function LoginForm() {
   const [rememberPassword, setRememberPassword] = useState(false);
