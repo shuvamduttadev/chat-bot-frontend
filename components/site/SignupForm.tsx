@@ -1,31 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
+import { signupAction, type AuthActionState } from "@/app/actions/auth";
 
 export default function SignupForm() {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [agreeToTerms, setAgreeToTerms] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Signup:", {
-      firstName,
-      lastName,
-      email,
-      password,
-      confirmPassword,
-      agreeToTerms,
-    });
-  };
+  const [state, formAction] = useActionState<AuthActionState, FormData>(signupAction, { ok: true });
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -86,7 +71,12 @@ export default function SignupForm() {
               <div className="flex-1 h-px bg-slate-300"></div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form action={formAction} className="space-y-4">
+              {!state.ok ? (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+                  {state.message}
+                </div>
+              ) : null}
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -95,10 +85,9 @@ export default function SignupForm() {
                   </Label>
                   <Input
                     id="firstName"
+                    name="firstName"
                     type="text"
                     placeholder="John"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
                     required
                     className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                   />
@@ -109,10 +98,9 @@ export default function SignupForm() {
                   </Label>
                   <Input
                     id="lastName"
+                    name="lastName"
                     type="text"
                     placeholder="Doe"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
                     required
                     className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                   />
@@ -126,10 +114,9 @@ export default function SignupForm() {
                 </Label>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   placeholder="name@gmail.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   required
                   className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                 />
@@ -142,10 +129,9 @@ export default function SignupForm() {
                 </Label>
                 <Input
                   id="password"
+                  name="password"
                   type="password"
                   placeholder="••••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   required
                   className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                 />
@@ -158,10 +144,9 @@ export default function SignupForm() {
                 </Label>
                 <Input
                   id="confirmPassword"
+                  name="confirmPassword"
                   type="password"
                   placeholder="••••••••••"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                 />
@@ -174,6 +159,7 @@ export default function SignupForm() {
                   checked={agreeToTerms}
                   onCheckedChange={(checked) => setAgreeToTerms(checked as boolean)}
                 />
+                <input type="hidden" name="terms" value={agreeToTerms ? "on" : ""} readOnly />
                 <label htmlFor="terms" className="text-sm text-slate-600 cursor-pointer">
                   I agree to the{" "}
                   <Link href="/terms" className="text-blue-600 hover:text-blue-700 font-medium">

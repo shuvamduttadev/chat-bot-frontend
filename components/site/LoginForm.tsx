@@ -1,21 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import Link from "next/link";
+import { loginAction, type AuthActionState } from "@/app/actions/auth";
 
 export default function LoginForm() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [rememberPassword, setRememberPassword] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("Login:", { email, password, rememberPassword });
-  };
+  const [state, formAction] = useActionState<AuthActionState, FormData>(loginAction, { ok: true });
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center">
@@ -75,7 +70,12 @@ export default function LoginForm() {
               <div className="flex-1 h-px bg-slate-300"></div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form action={formAction} className="space-y-6">
+              {!state.ok ? (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
+                  {state.message}
+                </div>
+              ) : null}
               {/* Email Field */}
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-slate-700 font-medium">
@@ -83,10 +83,9 @@ export default function LoginForm() {
                 </Label>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   placeholder="name@gmail.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
                   required
                   className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                 />
@@ -107,10 +106,9 @@ export default function LoginForm() {
                 </div>
                 <Input
                   id="password"
+                  name="password"
                   type="password"
                   placeholder="••••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
                   required
                   className="h-11 rounded-xl border-slate-300 bg-slate-50 focus:bg-white"
                 />
@@ -123,6 +121,7 @@ export default function LoginForm() {
                   checked={rememberPassword}
                   onCheckedChange={(checked) => setRememberPassword(checked as boolean)}
                 />
+                <input type="hidden" name="remember" value={rememberPassword ? "on" : ""} readOnly />
                 <label
                   htmlFor="remember"
                   className="text-sm text-slate-600 cursor-pointer font-medium"
