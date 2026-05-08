@@ -175,7 +175,7 @@ export default function SignupForm() {
               {/* Sign Up Button */}
               <Button
                 type="submit"
-                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl mt-6"
+                className="w-full h-11 text-white font-semibold rounded-xl mt-6"
               >
                 Create Account
               </Button>

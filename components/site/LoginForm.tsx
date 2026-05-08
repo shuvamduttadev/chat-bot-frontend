@@ -133,7 +133,7 @@ export default function LoginForm() {
               {/* Login Button */}
               <Button
                 type="submit"
-                className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl"
+                className="w-full h-11 text-white font-semibold rounded-xl"
               >
                 Login
               </Button>
