@@ -1,6 +1,12 @@
 import { cookies } from "next/headers"
 
-type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue }
+type JsonValue =
+  | null
+  | boolean
+  | number
+  | string
+  | JsonValue[]
+  | { [key: string]: JsonValue }
 
 export type RequestOptions = {
   method?: string
@@ -12,22 +18,27 @@ export type RequestOptions = {
   tokenCookieName?: string
 }
 
-export function getApiBaseUrl() {
-  return (process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000").replace(
-    /\/+$/,
-    ""
-  )
-}
+export type ApiResponse<T> =
+  | {
+      success: true
+      data: T
+      message?: string
+    }
+  | {
+      success: false
+      error: {
+        code: string
+        message: string
+        details?: unknown
+      }
+    }
 
-function getErrorMessage(payload: unknown): string {
-  if (!payload || typeof payload !== "object") return "Something went wrong"
-  const maybeDetail = (payload as { detail?: unknown }).detail
-  if (typeof maybeDetail === "string" && maybeDetail.trim()) return maybeDetail
-  if (Array.isArray(maybeDetail) && maybeDetail.length > 0) {
-    const first = maybeDetail[0] as { msg?: unknown }
-    if (typeof first?.msg === "string" && first.msg.trim()) return first.msg
-  }
-  return "Something went wrong"
+export function getApiBaseUrl() {
+  return (
+    process.env.API_BASE_URL ||
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    "http://localhost:8000"
+  ).replace(/\/+$/, "")
 }
 
 async function safeReadJson(res: Response): Promise<JsonValue | null> {
@@ -41,9 +52,16 @@ async function safeReadJson(res: Response): Promise<JsonValue | null> {
 export async function apiClient<T>(
   endpoint: string,
   options: RequestOptions = {}
-): Promise<{ data: T | null; error: string | null }> {
-  const { method = "GET", body, headers = {}, cache = "no-store", tags, token, tokenCookieName = "access_token" } =
-    options
+): Promise<ApiResponse<T>> {
+  const {
+    method = "GET",
+    body,
+    headers = {},
+    cache = "no-store",
+    tags,
+    token,
+    tokenCookieName = "access_token",
+  } = options
 
   const baseUrl = getApiBaseUrl()
 
@@ -52,16 +70,23 @@ export async function apiClient<T>(
   const authToken = token ?? cookieToken
 
   const isUrlEncodedBody = body instanceof URLSearchParams
+  const isFormData = body instanceof FormData
 
   const res = await fetch(`${baseUrl}${endpoint}`, {
     method,
     headers: {
-      ...(isUrlEncodedBody ? { "Content-Type": "application/x-www-form-urlencoded" } : { "Content-Type": "application/json" }),
+      ...(isUrlEncodedBody
+        ? { "Content-Type": "application/x-www-form-urlencoded" }
+        : isFormData
+        ? {}
+        : body
+        ? { "Content-Type": "application/json" }
+        : {}),
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...headers,
     },
     body: body
-      ? isUrlEncodedBody
+      ? isUrlEncodedBody || isFormData
         ? body
         : JSON.stringify(body)
       : undefined,
@@ -71,10 +96,35 @@ export async function apiClient<T>(
 
   const payload = await safeReadJson(res)
 
-  if (!res.ok) {
-    return { data: null, error: getErrorMessage(payload) }
+  // 🔥 If server didn't return JSON
+  if (!payload || typeof payload !== "object") {
+    return {
+      success: false,
+      error: {
+        code: "INVALID_RESPONSE",
+        message: "Invalid server response",
+      },
+    }
   }
 
-  return { data: payload as T, error: null }
-}
+  // 🔥 If backend already returns { success: ... }
+  if ("success" in payload) {
+    return payload as ApiResponse<T>
+  }
 
+  // 🔥 Fallback for unexpected structure
+  if (!res.ok) {
+    return {
+      success: false,
+      error: {
+        code: "HTTP_ERROR",
+        message: res.statusText || "Request failed",
+      },
+    }
+  }
+
+  return {
+    success: true,
+    data: payload as T,
+  }
+}

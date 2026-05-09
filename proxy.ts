@@ -20,10 +20,10 @@ function isProtectedAppRoute(pathname: string) {
 
 async function verifyToken(token: string): Promise<boolean> {
   try {
-    console.log("Verifying token:", token)
-    // await jwtVerify(token, SECRET, {
-    //   algorithms: ["HS256"],
-    // })
+    // console.log("SECRET:", process.env.JWT_SECRET)
+    await jwtVerify(token, SECRET, {
+      algorithms: ["HS256"],
+    })
     return true
   } catch {
     return false
