@@ -15,175 +15,106 @@ import {
 } from "@/components/ui/sidebar"
 import { GalleryVerticalEndIcon, AudioLinesIcon, TerminalIcon, TerminalSquareIcon, BotIcon, BookOpenIcon, Settings2Icon, FrameIcon, PieChartIcon, MapIcon } from "lucide-react"
 
+import { useParams } from "next/navigation"
+
 // This is sample data.
 const data = {
   user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
+    name: "User",
+    email: "user@example.com",
+    avatar: "https://github.com/shadcn.png",
   },
   teams: [
     {
-      name: "Acme Inc",
+      name: "Chatbot AI",
       logo: (
-        <GalleryVerticalEndIcon
-        />
+        <GalleryVerticalEndIcon />
       ),
-      plan: "Enterprise",
-    },
-    {
-      name: "Acme Corp.",
-      logo: (
-        <AudioLinesIcon
-        />
-      ),
-      plan: "Startup",
-    },
-    {
-      name: "Evil Corp.",
-      logo: (
-        <TerminalIcon
-        />
-      ),
-      plan: "Free",
+      plan: "Pro",
     },
   ],
   navMain: [
     {
-      title: "Playground",
-      url: "#",
+      title: "Dashboard",
+      url: "/app/",
       icon: (
-        <TerminalSquareIcon
-        />
+        <TerminalSquareIcon />
       ),
       isActive: true,
       items: [
         {
-          title: "History",
-          url: "#",
+          title: "Overview",
+          url: "",
         },
         {
-          title: "Starred",
-          url: "#",
-        },
-        {
-          title: "Settings",
-          url: "#",
+          title: "Analytics",
+          url: "/analytics",
         },
       ],
     },
     {
-      title: "Models",
-      url: "#",
+      title: "Knowledge Base",
+      url: "/app/",
       icon: (
-        <BotIcon
-        />
+        <BookOpenIcon />
       ),
       items: [
         {
-          title: "Genesis",
-          url: "#",
+          title: "Sources",
+          url: "/knowledge-base",
         },
         {
-          title: "Explorer",
-          url: "#",
-        },
-        {
-          title: "Quantum",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Documentation",
-      url: "#",
-      icon: (
-        <BookOpenIcon
-        />
-      ),
-      items: [
-        {
-          title: "Introduction",
-          url: "#",
-        },
-        {
-          title: "Get Started",
-          url: "#",
-        },
-        {
-          title: "Tutorials",
-          url: "#",
-        },
-        {
-          title: "Changelog",
-          url: "#",
+          title: "Documents",
+          url: "/knowledge-base/documents",
         },
       ],
     },
     {
       title: "Settings",
-      url: "#",
+      url: "/app/",
       icon: (
-        <Settings2Icon
-        />
+        <Settings2Icon />
       ),
       items: [
         {
           title: "General",
-          url: "#",
+          url: "/settings",
         },
         {
-          title: "Team",
-          url: "#",
+          title: "Appearance",
+          url: "/settings/appearance",
         },
         {
-          title: "Billing",
-          url: "#",
-        },
-        {
-          title: "Limits",
-          url: "#",
+          title: "API Keys",
+          url: "/settings/api-keys",
         },
       ],
     },
   ],
-  projects: [
-    {
-      name: "Design Engineering",
-      url: "#",
-      icon: (
-        <FrameIcon
-        />
-      ),
-    },
-    {
-      name: "Sales & Marketing",
-      url: "#",
-      icon: (
-        <PieChartIcon
-        />
-      ),
-    },
-    {
-      name: "Travel",
-      url: "#",
-      icon: (
-        <MapIcon
-        />
-      ),
-    },
-  ],
+  projects: [],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const params = useParams()
+  const id = params.id as string
+
+  // Update URLs with the current chatbot ID
+  const navMainWithId = data.navMain.map((item) => ({
+    ...item,
+    url: `/app/${id}${item.url === "/app/" ? "" : item.url}`,
+    items: item.items?.map((subItem) => ({
+      ...subItem,
+      url: `/app/${id}${subItem.url}`,
+    })),
+  }))
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavProjects projects={data.projects} />
+        <NavMain items={navMainWithId} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
@@ -192,3 +123,4 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     </Sidebar>
   )
 }
+
