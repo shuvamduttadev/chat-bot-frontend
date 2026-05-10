@@ -1,5 +1,11 @@
 import { apiClient, type ApiResponse } from "@/lib/api"
-import type { ChatbotResponse, ChatbotCreateRequest } from "@/types/chatbot.types"
+import type {
+  ChatbotResponse,
+  ChatbotCreateRequest,
+  ChatbotGeneralUpdate,
+  ChatbotUISettingsUpdate,
+  ChatbotBehaviorSettingsUpdate,
+} from "@/types/chatbot.types"
 
 export async function getChatbots(): Promise<ApiResponse<ChatbotResponse[]>> {
   return apiClient<ChatbotResponse[]>("/v1/chatbots", {
@@ -24,5 +30,38 @@ export async function getChatbot(
 ): Promise<ApiResponse<ChatbotResponse>> {
   return apiClient<ChatbotResponse>(`/v1/chatbots/${chatbotId}`, {
     method: "GET",
+  })
+}
+
+export async function updateChatbot(
+  chatbotId: string,
+  payload: ChatbotGeneralUpdate
+): Promise<ApiResponse<ChatbotResponse>> {
+  return apiClient<ChatbotResponse>(`/v1/chatbots/${chatbotId}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function updateChatbotUISettings(
+  chatbotId: string,
+  payload: ChatbotUISettingsUpdate
+): Promise<ApiResponse<ChatbotResponse>> {
+  return apiClient<ChatbotResponse>(`/v1/chatbots/${chatbotId}/ui-settings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+}
+
+export async function updateChatbotBehaviorSettings(
+  chatbotId: string,
+  payload: ChatbotBehaviorSettingsUpdate
+): Promise<ApiResponse<ChatbotResponse>> {
+  return apiClient<ChatbotResponse>(`/v1/chatbots/${chatbotId}/behavior-settings`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   })
 }

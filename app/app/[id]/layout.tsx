@@ -1,3 +1,5 @@
+"use client"
+
 import { AppSidebar } from "@/components/app-sidebar"
 import {
   Breadcrumb,
@@ -13,32 +15,72 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
+import { useParams, usePathname } from "next/navigation"
+
+const ROUTE_LABELS: Record<string, string> = {
+  "": "Dashboard",
+  analytics: "Analytics",
+  "knowledge-base": "Knowledge Base",
+  settings: "Settings",
+  appearance: "Appearance",
+  persona: "Persona",
+}
+
+function DynamicBreadcrumb() {
+  const params = useParams()
+  const pathname = usePathname()
+  const id = params.id as string
+
+  // Strip the base /app/[id] prefix and split into segments
+  const base = `/app/${id}`
+  const rest = pathname.replace(base, "").replace(/^\//, "")
+  const segments = rest ? rest.split("/") : []
+
+  // Build crumb pairs: [label, href]
+  const crumbs: { label: string; href: string }[] = []
+  let accumulated = base
+  for (const seg of segments) {
+    accumulated += `/${seg}`
+    crumbs.push({ label: ROUTE_LABELS[seg] ?? seg, href: accumulated })
+  }
+
+  const pageLabel = crumbs.length > 0 ? crumbs[crumbs.length - 1].label : "Dashboard"
+
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        <BreadcrumbItem className="hidden md:block">
+          <BreadcrumbLink href="/app">Apps</BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator className="hidden md:block" />
+        {crumbs.length > 1 &&
+          crumbs.slice(0, -1).map((crumb) => (
+            <BreadcrumbItem key={crumb.href} className="hidden md:block">
+              <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+              <BreadcrumbSeparator />
+            </BreadcrumbItem>
+          ))}
+        <BreadcrumbItem>
+          <BreadcrumbPage>{pageLabel}</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  )
+}
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 sticky top-0 z-10">
+        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 sticky top-0 z-10 bg-background/80 backdrop-blur-sm border-b border-border/40">
           <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator
               orientation="vertical"
               className="mr-2 data-vertical:h-4 data-vertical:self-auto"
             />
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem className="hidden md:block">
-                  <BreadcrumbLink href="/app">
-                    Apps
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage>Chatbot Dashboard</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
+            <DynamicBreadcrumb />
           </div>
         </header>
         {children}

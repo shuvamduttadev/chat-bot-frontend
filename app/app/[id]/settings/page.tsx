@@ -1,178 +1,321 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useTransition } from "react"
 import { useParams } from "next/navigation"
-import { getChatbotAction } from "@/actions/chatbot.actions"
+import { getChatbotAction, updateChatbotAction } from "@/actions/chatbot.actions"
 import type { ChatbotResponse } from "@/types/chatbot.types"
-import { 
-  Settings, 
-  User, 
-  Palette, 
-  Key, 
-  Bell, 
-  Shield,
-  Save,
-  Trash2
-} from "lucide-react"
+import { Save, Trash2, Bot, Cpu, AlertTriangle } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
-export default function SettingsPage() {
+/* ------------------------------------------------------------------ */
+/* Option data                                                           */
+/* ------------------------------------------------------------------ */
+
+const MODEL_PROVIDERS = [
+  { value: "openai", label: "OpenAI" },
+  { value: "anthropic", label: "Anthropic" },
+  { value: "google", label: "Google" },
+  { value: "mistral", label: "Mistral" },
+  { value: "cohere", label: "Cohere" },
+]
+
+const MODEL_NAMES: Record<string, { value: string; label: string }[]> = {
+  openai: [
+    { value: "gpt-4o", label: "GPT-4o" },
+    { value: "gpt-4o-mini", label: "GPT-4o Mini" },
+    { value: "gpt-4-turbo", label: "GPT-4 Turbo" },
+    { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo" },
+  ],
+  anthropic: [
+    { value: "claude-3-5-sonnet", label: "Claude 3.5 Sonnet" },
+    { value: "claude-3-opus", label: "Claude 3 Opus" },
+    { value: "claude-3-haiku", label: "Claude 3 Haiku" },
+  ],
+  google: [
+    { value: "gemini-1.5-pro", label: "Gemini 1.5 Pro" },
+    { value: "gemini-1.5-flash", label: "Gemini 1.5 Flash" },
+  ],
+  mistral: [
+    { value: "mistral-large", label: "Mistral Large" },
+    { value: "mistral-small", label: "Mistral Small" },
+  ],
+  cohere: [
+    { value: "command-r-plus", label: "Command R+" },
+    { value: "command-r", label: "Command R" },
+  ],
+}
+
+const STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "disabled", label: "Disabled" },
+  { value: "archived", label: "Archived" },
+]
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                  */
+/* ------------------------------------------------------------------ */
+
+export default function GeneralSettingsPage() {
   const params = useParams()
   const id = params.id as string
   const [app, setApp] = useState<ChatbotResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [isPending, startTransition] = useTransition()
+  const [saved, setSaved] = useState(false)
+
+  const [name, setName] = useState("")
+  const [status, setStatus] = useState("active")
+  const [modelProvider, setModelProvider] = useState("")
+  const [modelName, setModelName] = useState("")
 
   useEffect(() => {
-    async function loadApp() {
+    async function load() {
       setIsLoading(true)
-      const response = await getChatbotAction(id)
-      if (response.success) {
-        setApp(response.data)
+      const res = await getChatbotAction(id)
+      if (res.success && res.data) {
+        setApp(res.data)
+        setName(res.data.name ?? "")
+        setStatus(res.data.status ?? "active")
+        setModelProvider(res.data.model_provider ?? "")
+        setModelName(res.data.model_name ?? "")
       }
       setIsLoading(false)
     }
-    loadApp()
+    load()
   }, [id])
+
+  function handleSave() {
+    startTransition(async () => {
+      await updateChatbotAction(id, {
+        name,
+        status,
+        model_provider: modelProvider || null,
+        model_name: modelName || null,
+      })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
+    })
+  }
 
   if (isLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center h-[calc(100vh-64px)]">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent"></div>
+      <div className="flex flex-1 items-center justify-center p-12">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+          <p className="text-sm text-muted-foreground">Loading settings…</p>
+        </div>
       </div>
     )
   }
 
+  const availableModels = modelProvider ? (MODEL_NAMES[modelProvider] ?? []) : []
+
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground">Manage your chatbot's configuration, personality, and API access.</p>
+    <div className="flex-1 p-6 lg:p-8 max-w-3xl space-y-6">
+
+      {/* Page title */}
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">General</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Basic chatbot identity, status, and model configuration.
+        </p>
       </div>
 
-      <Tabs defaultValue="general" className="w-full">
-        <TabsList className="bg-muted/50 p-1 mb-6">
-          <TabsTrigger value="general" className="gap-2">
-            <User className="h-4 w-4" />
-            General
-          </TabsTrigger>
-          <TabsTrigger value="appearance" className="gap-2">
-            <Palette className="h-4 w-4" />
-            Appearance
-          </TabsTrigger>
-          <TabsTrigger value="api" className="gap-2">
-            <Key className="h-4 w-4" />
-            API Keys
-          </TabsTrigger>
-        </TabsList>
+      {/* Chatbot Info */}
+      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-blue-50 dark:bg-blue-900/20 p-2.5 shrink-0">
+              <Bot className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Chatbot Info</CardTitle>
+              <CardDescription>Name and status of your chatbot.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid gap-2">
+            <Label htmlFor="gen-name">Chatbot Name</Label>
+            <Input
+              id="gen-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="My Support Bot"
+            />
+          </div>
 
-        <TabsContent value="general" className="space-y-6">
-          <Card className="border-border/50 bg-card/30 backdrop-blur-xl">
-            <CardHeader>
-              <CardTitle>Chatbot Profile</CardTitle>
-              <CardDescription>Update your chatbot's basic information and persona.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-2">
-                <Label htmlFor="name">Chatbot Name</Label>
-                <Input id="name" defaultValue={app?.name} />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="persona">System Instructions (Persona)</Label>
-                <Textarea 
-                  id="persona" 
-                  placeholder="You are a helpful assistant that..." 
-                  className="min-h-[150px]"
-                  defaultValue="You are a professional customer support assistant. You are helpful, polite, and aim to solve user queries using the provided knowledge base."
+          <div className="grid gap-2">
+            <Label htmlFor="gen-status">Status</Label>
+            <Select value={status} onValueChange={setStatus}>
+              <SelectTrigger id="gen-status">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {app?.api_key && (
+            <div className="grid gap-2">
+              <Label>API Key</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  readOnly
+                  value={app.api_key}
+                  className="font-mono text-xs bg-muted/50"
                 />
-              </div>
-              <div className="flex justify-end">
-                <Button className="bg-blue-600 hover:bg-blue-700">
-                  <Save className="mr-2 h-4 w-4" />
-                  Save Changes
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => navigator.clipboard.writeText(app.api_key)}
+                  className="shrink-0"
+                >
+                  Copy
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+              <p className="text-xs text-muted-foreground">
+                Use this key to authenticate API requests.
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-          <Card className="border-red-100 bg-red-50/30 dark:bg-red-900/10 dark:border-red-900/20">
-            <CardHeader>
-              <CardTitle className="text-red-600">Danger Zone</CardTitle>
-              <CardDescription>Permanently delete this chatbot and all its data.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button variant="destructive" className="gap-2">
-                <Trash2 className="h-4 w-4" />
-                Delete Chatbot
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
+      {/* Model Configuration */}
+      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 p-2.5 shrink-0">
+              <Cpu className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            </div>
+            <div>
+              <CardTitle className="text-base">AI Model</CardTitle>
+              <CardDescription>
+                Select the LLM provider and model that powers your chatbot.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-2">
+              <Label htmlFor="gen-provider">Provider</Label>
+              <Select
+                value={modelProvider}
+                onValueChange={(v) => {
+                  setModelProvider(v)
+                  setModelName("")
+                }}
+              >
+                <SelectTrigger id="gen-provider">
+                  <SelectValue placeholder="Select provider" />
+                </SelectTrigger>
+                <SelectContent>
+                  {MODEL_PROVIDERS.map((p) => (
+                    <SelectItem key={p.value} value={p.value}>
+                      {p.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-        <TabsContent value="appearance" className="space-y-6">
-          <Card className="border-border/50 bg-card/30 backdrop-blur-xl">
-            <CardHeader>
-              <CardTitle>Chat Interface</CardTitle>
-              <CardDescription>Customize how your chatbot looks to your users.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label>Primary Color</Label>
-                  <div className="flex gap-2">
-                    {['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'].map((color) => (
-                      <div 
-                        key={color} 
-                        className={`h-8 w-8 rounded-full cursor-pointer border-2 ${color === '#3b82f6' ? 'border-blue-600' : 'border-transparent'}`}
-                        style={{ backgroundColor: color }}
-                      />
+            <div className="grid gap-2">
+              <Label htmlFor="gen-model">Model</Label>
+              {availableModels.length > 0 ? (
+                <Select value={modelName} onValueChange={setModelName}>
+                  <SelectTrigger id="gen-model">
+                    <SelectValue placeholder="Select model" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableModels.map((m) => (
+                      <SelectItem key={m.value} value={m.value}>
+                        {m.label}
+                      </SelectItem>
                     ))}
-                  </div>
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="welcome">Welcome Message</Label>
-                  <Input id="welcome" defaultValue="Hello! How can I help you today?" />
-                </div>
-              </div>
-              <div className="flex justify-end">
-                <Button className="bg-blue-600 hover:bg-blue-700">
-                  <Save className="mr-2 h-4 w-4" />
-                  Save Changes
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  id="gen-model"
+                  value={modelName}
+                  onChange={(e) => setModelName(e.target.value)}
+                  placeholder="e.g. gpt-4o"
+                  disabled={!modelProvider}
+                />
+              )}
+            </div>
+          </div>
 
-        <TabsContent value="api" className="space-y-6">
-          <Card className="border-border/50 bg-card/30 backdrop-blur-xl">
-            <CardHeader>
-              <CardTitle>API Access</CardTitle>
-              <CardDescription>Use these keys to integrate the chatbot into your own application.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-2">
-                <Label>Public Key</Label>
-                <div className="flex gap-2">
-                  <Input readOnly value={`pk_${id.slice(0, 16)}...`} className="font-mono bg-muted/50" />
-                  <Button variant="outline">Copy</Button>
-                </div>
-              </div>
-              <div className="grid gap-2 pt-2">
-                <Label>Secret Key</Label>
-                <div className="flex gap-2">
-                  <Input type="password" readOnly value="••••••••••••••••••••••••••••••" className="font-mono bg-muted/50" />
-                  <Button variant="outline">Reveal</Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+          {modelProvider && modelName && (
+            <Badge
+              variant="secondary"
+              className="bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 gap-1.5 text-xs py-1 px-3"
+            >
+              <Cpu className="h-3 w-3" />
+              {MODEL_PROVIDERS.find((p) => p.value === modelProvider)?.label} · {modelName}
+            </Badge>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Save */}
+      <div className="flex justify-end">
+        <Button
+          onClick={handleSave}
+          disabled={isPending}
+          className="bg-blue-600 hover:bg-blue-700 gap-2 min-w-[130px]"
+        >
+          {isPending ? (
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+          {saved ? "Saved!" : "Save Changes"}
+        </Button>
+      </div>
+
+      {/* Danger Zone */}
+      <Card className="border-red-200/70 bg-red-50/20 dark:bg-red-900/5 dark:border-red-900/20 shadow-sm">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-red-100 dark:bg-red-900/20 p-2.5 shrink-0">
+              <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+            </div>
+            <div>
+              <CardTitle className="text-base text-red-600 dark:text-red-400">
+                Danger Zone
+              </CardTitle>
+              <CardDescription>
+                Permanently delete this chatbot and all its data. This cannot be undone.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Button variant="destructive" className="gap-2">
+            <Trash2 className="h-4 w-4" />
+            Delete Chatbot
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   )
 }
