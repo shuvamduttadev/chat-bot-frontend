@@ -21,9 +21,13 @@ const ROUTE_LABELS: Record<string, string> = {
   "": "Dashboard",
   analytics: "Analytics",
   "knowledge-base": "Knowledge Base",
-  settings: "Settings",
+  links: "Links",
+  files: "Files",
+  text: "Text",
   appearance: "Appearance",
-  persona: "Persona",
+  personas: "Personas",
+  settings: "Settings",
+  "api-keys": "API Keys",
 }
 
 function DynamicBreadcrumb() {
@@ -31,12 +35,10 @@ function DynamicBreadcrumb() {
   const pathname = usePathname()
   const id = params.id as string
 
-  // Strip the base /app/[id] prefix and split into segments
   const base = `/app/${id}`
   const rest = pathname.replace(base, "").replace(/^\//, "")
   const segments = rest ? rest.split("/") : []
 
-  // Build crumb pairs: [label, href]
   const crumbs: { label: string; href: string }[] = []
   let accumulated = base
   for (const seg of segments) {
@@ -45,6 +47,7 @@ function DynamicBreadcrumb() {
   }
 
   const pageLabel = crumbs.length > 0 ? crumbs[crumbs.length - 1].label : "Dashboard"
+  const parentCrumbs = crumbs.slice(0, -1)
 
   return (
     <Breadcrumb>
@@ -53,13 +56,16 @@ function DynamicBreadcrumb() {
           <BreadcrumbLink href="/app">Apps</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator className="hidden md:block" />
-        {crumbs.length > 1 &&
-          crumbs.slice(0, -1).map((crumb) => (
+
+        {parentCrumbs.map((crumb) => (
+          <>
             <BreadcrumbItem key={crumb.href} className="hidden md:block">
               <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
-              <BreadcrumbSeparator />
             </BreadcrumbItem>
-          ))}
+            <BreadcrumbSeparator key={`sep-${crumb.href}`} className="hidden md:block" />
+          </>
+        ))}
+
         <BreadcrumbItem>
           <BreadcrumbPage>{pageLabel}</BreadcrumbPage>
         </BreadcrumbItem>
