@@ -43,6 +43,7 @@ function DynamicBreadcrumb() {
   let accumulated = base
   for (const seg of segments) {
     accumulated += `/${seg}`
+    if (seg === "knowledge-base") continue
     crumbs.push({ label: ROUTE_LABELS[seg] ?? seg, href: accumulated })
   }
 

@@ -13,18 +13,10 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubItem,
-  SidebarMenuSubButton,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
 import {
   GalleryVerticalEndIcon,
   LayoutDashboardIcon,
@@ -33,7 +25,6 @@ import {
   PaletteIcon,
   BrainIcon,
   Settings2Icon,
-  ChevronRightIcon,
   LinkIcon,
   FileTextIcon,
   TypeIcon,
@@ -90,63 +81,6 @@ function NavLink({
   )
 }
 
-function KnowledgeBaseMenu({ base }: { base: string }) {
-  const pathname = usePathname()
-  const kbBase = `${base}/knowledge-base`
-  const isAnyKbActive = pathname === kbBase || pathname.startsWith(kbBase + "/")
-
-  const subItems = [
-    { href: `${kbBase}/links`, label: "Links", icon: LinkIcon },
-    { href: `${kbBase}/files`, label: "Files", icon: FileTextIcon },
-    { href: `${kbBase}/text`, label: "Text", icon: TypeIcon },
-  ]
-
-  return (
-    <SidebarMenuItem>
-      <Collapsible defaultOpen={isAnyKbActive} className="group/kb-collapsible">
-        <CollapsibleTrigger asChild>
-          <SidebarMenuButton
-            tooltip="Knowledge Base"
-            className={cn(
-              "transition-colors duration-150 rounded-md w-full",
-              isAnyKbActive
-                ? "bg-blue-50 text-blue-700 font-medium dark:bg-blue-900/30 dark:text-blue-400"
-                : "hover:bg-muted/60"
-            )}
-          >
-            <BookOpenIcon className={cn("h-4 w-4 shrink-0", isAnyKbActive ? "text-blue-600 dark:text-blue-400" : "")} />
-            <span>Knowledge Base</span>
-            <ChevronRightIcon className="ml-auto h-4 w-4 transition-transform duration-200 group-data-[state=open]/kb-collapsible:rotate-90" />
-          </SidebarMenuButton>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <SidebarMenuSub>
-            {subItems.map((item) => {
-              const isSubActive = pathname === item.href || pathname.startsWith(item.href + "/")
-              return (
-                <SidebarMenuSubItem key={item.href}>
-                  <SidebarMenuSubButton
-                    asChild
-                    className={cn(
-                      isSubActive
-                        ? "bg-blue-50 text-blue-700 font-medium dark:bg-blue-900/30 dark:text-blue-400 rounded-md"
-                        : ""
-                    )}
-                  >
-                    <Link href={item.href}>
-                      <item.icon className="h-3.5 w-3.5 shrink-0" />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              )
-            })}
-          </SidebarMenuSub>
-        </CollapsibleContent>
-      </Collapsible>
-    </SidebarMenuItem>
-  )
-}
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const params = useParams()
@@ -163,7 +97,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* ── Platform ── */}
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            {/* <span className="inline-block h-2 w-2 rounded-full bg-blue-400 shrink-0" /> */}
             <LayoutDashboardIcon className="h-1 w-1 shrink-0 text-blue-400" />
             Platform
           </SidebarGroupLabel>
@@ -176,30 +109,32 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* ── Knowledge Base ── */}
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 shrink-0" />
+            <BookOpenIcon className="h-1 w-1 shrink-0 text-emerald-400" />
             Knowledge Base
           </SidebarGroupLabel>
           <SidebarMenu>
-            <KnowledgeBaseMenu base={base} />
+            <NavLink href={`${base}/knowledge-base/links`} icon={LinkIcon} label="Links" />
+            <NavLink href={`${base}/knowledge-base/files`} icon={FileTextIcon} label="Files" />
+            <NavLink href={`${base}/knowledge-base/text`} icon={TypeIcon} label="Text" />
           </SidebarMenu>
         </SidebarGroup>
 
         {/* ── Customization ── */}
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            <span className="inline-block h-2 w-2 rounded-full bg-violet-400 shrink-0" />
+            <PaletteIcon className="h-1 w-1 shrink-0 text-violet-400" />
             Customization
           </SidebarGroupLabel>
           <SidebarMenu>
             <NavLink href={`${base}/appearance`} icon={PaletteIcon} label="Appearance" />
-            <NavLink href={`${base}/persona`} icon={BrainIcon} label="Persona" />
+            <NavLink href={`${base}/personas`} icon={BrainIcon} label="Personas" />
           </SidebarMenu>
         </SidebarGroup>
 
         {/* ── Advanced ── */}
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            <span className="inline-block h-2 w-2 rounded-full bg-orange-400 shrink-0" />
+            <Settings2Icon className="h-1 w-1 shrink-0 text-orange-400" />
             Advanced
           </SidebarGroupLabel>
           <SidebarMenu>
