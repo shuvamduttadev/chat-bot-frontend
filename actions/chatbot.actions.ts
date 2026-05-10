@@ -8,6 +8,7 @@ import {
   updateChatbot,
   updateChatbotUISettings,
   updateChatbotBehaviorSettings,
+  deleteChatbot,
 } from "@/services/chatbot.service"
 import type {
   ChatbotGeneralUpdate,
@@ -65,6 +66,14 @@ export async function updateChatbotBehaviorSettingsAction(
   const response = await updateChatbotBehaviorSettings(chatbotId, payload)
   if (response.success) {
     revalidatePath(`/app/${chatbotId}/settings/persona`)
+  }
+  return response
+}
+
+export async function deleteChatbotAction(chatbotId: string) {
+  const response = await deleteChatbot(chatbotId)
+  if (response.success) {
+    revalidatePath("/app")
   }
   return response
 }

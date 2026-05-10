@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { useTheme } from "next-themes"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
@@ -37,7 +38,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings } from "lucide-react"
+import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings, Sun, Moon, Monitor, Check } from "lucide-react"
 
 import {
   Table,
@@ -57,6 +58,7 @@ export default function DashboardPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const [newAppName, setNewAppName] = useState("")
+  const { theme, setTheme } = useTheme()
   const router = useRouter()
 
   useEffect(() => {
@@ -142,6 +144,35 @@ export default function DashboardPage() {
                     Settings
                     <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
                   </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                      <Sun className="mr-2 h-4 w-4 dark:hidden" />
+                      <Moon className="mr-2 h-4 w-4 hidden dark:block" />
+                      <span>Theme</span>
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                      <DropdownMenuSubContent>
+                        <DropdownMenuItem onClick={() => setTheme("light")}>
+                          <Sun className="mr-2 h-4 w-4" />
+                          <span>Light</span>
+                          {theme === "light" && <Check className="ml-auto h-4 w-4" />}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setTheme("dark")}>
+                          <Moon className="mr-2 h-4 w-4" />
+                          <span>Dark</span>
+                          {theme === "dark" && <Check className="ml-auto h-4 w-4" />}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setTheme("system")}>
+                          <Monitor className="mr-2 h-4 w-4" />
+                          <span>System</span>
+                          {theme === "system" && <Check className="ml-auto h-4 w-4" />}
+                        </DropdownMenuItem>
+                      </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                  </DropdownMenuSub>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
@@ -255,9 +286,25 @@ export default function DashboardPage() {
                         {app.created_at ? format(new Date(app.created_at), "MMM d, yyyy") : "N/A"}
                       </TableCell>
                       <TableCell>
-                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-900/20 dark:text-emerald-400">
-                          Active
-                        </span>
+                        {(() => {
+                          const status = app.status?.toLowerCase() || "active"
+                          let styles = "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-900/20 dark:text-emerald-400"
+                          let label = "Active"
+
+                          if (status === "disabled") {
+                            styles = "bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-900/20 dark:text-amber-400"
+                            label = "Disabled"
+                          } else if (status === "archived") {
+                            styles = "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-900/20 dark:text-red-400"
+                            label = "Archived"
+                          }
+
+                          return (
+                            <span className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ${styles}`}>
+                              {label}
+                            </span>
+                          )
+                        })()}
                       </TableCell>
                       <TableCell className="text-right">
                         <Button 

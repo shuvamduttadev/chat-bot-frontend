@@ -16,7 +16,7 @@ export async function getChatbots(): Promise<ApiResponse<ChatbotResponse[]>> {
 export async function createChatbot(
   params: ChatbotCreateRequest
 ): Promise<ApiResponse<ChatbotResponse>> {
-  const form = new URLSearchParams()
+  const form = new FormData()
   form.append("name", params.name)
 
   return apiClient<ChatbotResponse>("/v1/chatbots", {
@@ -37,10 +37,27 @@ export async function updateChatbot(
   chatbotId: string,
   payload: ChatbotGeneralUpdate
 ): Promise<ApiResponse<ChatbotResponse>> {
+  const form = new FormData()
+  if (payload.name !== undefined) form.append("name", payload.name)
+  if (payload.status !== undefined) form.append("status", payload.status)
+  if (payload.model_name !== undefined) {
+    form.append("model_name", payload.model_name ?? "")
+  }
+  if (payload.model_provider !== undefined) {
+    form.append("model_provider", payload.model_provider ?? "")
+  }
+
   return apiClient<ChatbotResponse>(`/v1/chatbots/${chatbotId}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    method: "PUT",
+    body: form,
+  })
+}
+
+export async function deleteChatbot(
+  chatbotId: string
+): Promise<ApiResponse<ChatbotResponse>> {
+  return apiClient<ChatbotResponse>(`/v1/chatbots/${chatbotId}`, {
+    method: "DELETE",
   })
 }
 

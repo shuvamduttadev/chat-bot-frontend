@@ -1,12 +1,19 @@
+"use client"
+
 import Image from 'next/image'
 import Link from "next/link"
+import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-    DropdownMenuSeparator
+    DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubTrigger,
+    DropdownMenuPortal,
+    DropdownMenuSubContent,
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 // import { signOut } from "next-auth/react"
@@ -14,10 +21,15 @@ import {
     Settings,
     LogOut,
     Home,
-    LayoutDashboard
+    LayoutDashboard,
+    Sun,
+    Moon,
+    Monitor,
+    Check
 } from "lucide-react"
 
 export default function ProfileDropdownMenu({ user }) {
+    const { theme, setTheme } = useTheme()
     // console.log("ProfileDropdownMenu user:", user);
     return (
         <DropdownMenu>
@@ -53,6 +65,33 @@ export default function ProfileDropdownMenu({ user }) {
                         Account Settings
                     </DropdownMenuItem>
                 </Link>
+                <DropdownMenuSeparator />
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <Sun className="mr-2 h-4 w-4 dark:hidden" />
+                        <Moon className="mr-2 h-4 w-4 hidden dark:block" />
+                        <span>Theme</span>
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuPortal>
+                        <DropdownMenuSubContent>
+                            <DropdownMenuItem onClick={() => setTheme("light")}>
+                                <Sun className="mr-2 h-4 w-4" />
+                                <span>Light</span>
+                                {theme === "light" && <Check className="ml-auto h-4 w-4" />}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setTheme("dark")}>
+                                <Moon className="mr-2 h-4 w-4" />
+                                <span>Dark</span>
+                                {theme === "dark" && <Check className="ml-auto h-4 w-4" />}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setTheme("system")}>
+                                <Monitor className="mr-2 h-4 w-4" />
+                                <span>System</span>
+                                {theme === "system" && <Check className="ml-auto h-4 w-4" />}
+                            </DropdownMenuItem>
+                        </DropdownMenuSubContent>
+                    </DropdownMenuPortal>
+                </DropdownMenuSub>
                 <DropdownMenuSeparator />
                 <Link href="/" >
                     <DropdownMenuItem className="cursor-pointer">

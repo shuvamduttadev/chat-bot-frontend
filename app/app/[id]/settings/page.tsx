@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { useParams } from "next/navigation"
-import { getChatbotAction, updateChatbotAction } from "@/actions/chatbot.actions"
+import { getChatbotAction, updateChatbotAction, deleteChatbotAction } from "@/actions/chatbot.actions"
+import { useParams, useRouter } from "next/navigation"
 import type { ChatbotResponse } from "@/types/chatbot.types"
 import { Save, Trash2, Bot, Cpu, AlertTriangle } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -17,6 +17,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { toast } from "@/components/ui/sonner"
 
 /* ------------------------------------------------------------------ */
 /* Option data                                                           */
@@ -68,10 +80,12 @@ const STATUS_OPTIONS = [
 
 export default function GeneralSettingsPage() {
   const params = useParams()
+  const router = useRouter()
   const id = params.id as string
   const [app, setApp] = useState<ChatbotResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isPending, startTransition] = useTransition()
+  const [isDeleting, setIsDeleting] = useState(false)
   const [saved, setSaved] = useState(false)
 
   const [name, setName] = useState("")
@@ -97,15 +111,32 @@ export default function GeneralSettingsPage() {
 
   function handleSave() {
     startTransition(async () => {
-      await updateChatbotAction(id, {
+      const res = await updateChatbotAction(id, {
         name,
         status,
         model_provider: modelProvider || null,
         model_name: modelName || null,
       })
-      setSaved(true)
-      setTimeout(() => setSaved(false), 2500)
+      if (res.success) {
+        setSaved(true)
+        toast.success("Settings updated successfully")
+        setTimeout(() => setSaved(false), 2500)
+      } else {
+        toast.error(res.error?.message || "Failed to update settings")
+      }
     })
+  }
+
+  async function handleDelete() {
+    setIsDeleting(true)
+    const res = await deleteChatbotAction(id)
+    if (res.success) {
+      toast.success("Chatbot deleted successfully")
+      router.push("/app")
+    } else {
+      toast.error(res.error?.message || "Failed to delete chatbot")
+      setIsDeleting(false)
+    }
   }
 
   if (isLoading) {
@@ -310,10 +341,37 @@ export default function GeneralSettingsPage() {
           </div>
         </CardHeader>
         <CardContent>
-          <Button variant="destructive" className="gap-2">
-            <Trash2 className="h-4 w-4" />
-            Delete Chatbot
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" className="gap-2" disabled={isDeleting}>
+                {isDeleting ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <Trash2 className="h-4 w-4" />
+                )}
+                Delete Chatbot
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete the{" "}
+                  <span className="font-semibold text-foreground">{name || "this chatbot"}</span> and
+                  all associated data, including the <span className="text-red-600 font-medium">knowledge base data</span> which will be deleted permanently.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                >
+                  Delete Permanently
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </CardContent>
       </Card>
     </div>
