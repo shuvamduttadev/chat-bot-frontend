@@ -9,6 +9,8 @@ import {
   updateChatbotUISettings,
   updateChatbotBehaviorSettings,
   deleteChatbot,
+  getChatbotAppearance,
+  updateChatbotAppearance,
 } from "@/services/chatbot.service"
 import type {
   ChatbotGeneralUpdate,
@@ -74,6 +76,22 @@ export async function deleteChatbotAction(chatbotId: string) {
   const response = await deleteChatbot(chatbotId)
   if (response.success) {
     revalidatePath("/app")
+  }
+  return response
+}
+
+export async function getChatbotAppearanceAction(chatbotId: string) {
+  const response = await getChatbotAppearance(chatbotId)
+  return response
+}
+
+export async function updateChatbotAppearanceAction(
+  chatbotId: string,
+  payload: ChatbotUISettingsUpdate
+) {
+  const response = await updateChatbotAppearance(chatbotId, payload)
+  if (response.success) {
+    revalidatePath(`/app/${chatbotId}/appearance`)
   }
   return response
 }

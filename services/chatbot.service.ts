@@ -5,6 +5,7 @@ import type {
   ChatbotGeneralUpdate,
   ChatbotUISettingsUpdate,
   ChatbotBehaviorSettingsUpdate,
+  ChatbotUIResponse,
 } from "@/types/chatbot.types"
 
 export async function getChatbots(): Promise<ApiResponse<ChatbotResponse[]>> {
@@ -82,3 +83,32 @@ export async function updateChatbotBehaviorSettings(
     body: JSON.stringify(payload),
   })
 }
+
+export async function getChatbotAppearance(
+  chatbotId: string
+): Promise<ApiResponse<ChatbotUIResponse>> {
+  return apiClient<ChatbotUIResponse>(`/v1/chatbot/appearance/${chatbotId}`, {
+    method: "GET",
+  })
+}
+
+export async function updateChatbotAppearance(
+  chatbotId: string,
+  payload: ChatbotUISettingsUpdate
+): Promise<ApiResponse<ChatbotUIResponse>> {
+  const form = new FormData()
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      form.append(key, String(value))
+    }
+  })
+
+  console.log("payload", payload)
+  console.log("form", form)
+
+  return apiClient<ChatbotUIResponse>(`/v1/chatbot/appearance/${chatbotId}`, {
+    method: "PUT",
+    body: form,
+  })
+}
+

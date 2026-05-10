@@ -24,7 +24,8 @@ export interface ChatbotGeneralUpdate {
 }
 
 export interface ChatbotUISettings {
-  id?: string
+  id: string
+  chatbot_id: string
   primary_color: string | null
   text_color: string | null
 
@@ -64,6 +65,9 @@ export interface ChatbotUISettings {
   rtl_mode: boolean
   remove_branding: boolean
 }
+
+export type ChatbotUIResponse = ChatbotUISettings
+
 
 export interface ChatbotBehaviorSettings {
   id?: string

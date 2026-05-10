@@ -2,7 +2,10 @@
 
 import { useEffect, useState, useTransition } from "react"
 import { useParams } from "next/navigation"
-import { getChatbotAction, updateChatbotUISettingsAction } from "@/actions/chatbot.actions"
+import {
+  getChatbotAppearanceAction,
+  updateChatbotAppearanceAction,
+} from "@/actions/chatbot.actions"
 import type { ChatbotUISettings } from "@/types/chatbot.types"
 import { Save, Palette, Layout, MessageSquare, Sparkles, Eye, ToggleLeft, Timer } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -141,14 +144,14 @@ export default function AppearanceSettingsPage() {
   const [isPending, startTransition] = useTransition()
   const [isLoading, setIsLoading] = useState(true)
   const [saved, setSaved] = useState(false)
-  const [ui, setUI] = useState<ChatbotUISettings>(defaultUI)
+  const [ui, setUI] = useState<ChatbotUISettings | null>(null)
 
   useEffect(() => {
     async function load() {
       setIsLoading(true)
-      const res = await getChatbotAction(id)
-      if (res.success && res.data?.ui_settings) {
-        setUI({ ...defaultUI, ...res.data.ui_settings })
+      const res = await getChatbotAppearanceAction(id)
+      if (res.success && res.data) {
+        setUI(res.data)
       }
       setIsLoading(false)
     }
@@ -156,17 +159,19 @@ export default function AppearanceSettingsPage() {
   }, [id])
 
   const set = <K extends keyof ChatbotUISettings>(key: K, val: ChatbotUISettings[K]) =>
-    setUI((prev) => ({ ...prev, [key]: val }))
+    setUI((prev) => (prev ? { ...prev, [key]: val } : null))
 
   function handleSave() {
+    if (!ui) return
     startTransition(async () => {
-      await updateChatbotUISettingsAction(id, ui)
+      const { id: uiId, chatbot_id, ...payload } = ui
+      await updateChatbotAppearanceAction(id, payload)
       setSaved(true)
       setTimeout(() => setSaved(false), 2500)
     })
   }
 
-  if (isLoading) {
+  if (isLoading || !ui) {
     return (
       <div className="flex flex-1 items-center justify-center p-12">
         <div className="flex flex-col items-center gap-3">
