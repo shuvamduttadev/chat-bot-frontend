@@ -32,7 +32,7 @@ const Navbar = () => {
             ))}
           </div>
           <div className="hidden md:flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm">
+            <Button asChild variant="ghost" size="sm" className="rounded-full">
               <Link href="/login">Log in</Link>
             </Button>
             <Button asChild size="sm" className="rounded-full">

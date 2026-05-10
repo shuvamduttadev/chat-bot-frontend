@@ -113,9 +113,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             Knowledge Base
           </SidebarGroupLabel>
           <SidebarMenu>
-            <NavLink href={`${base}/knowledge-base/links`} icon={LinkIcon} label="Links" />
-            <NavLink href={`${base}/knowledge-base/files`} icon={FileTextIcon} label="Files" />
-            <NavLink href={`${base}/knowledge-base/text`} icon={TypeIcon} label="Text" />
+            <NavLink href={`${base}/links`} icon={LinkIcon} label="Links" />
+            <NavLink href={`${base}/files`} icon={FileTextIcon} label="Files" />
+            <NavLink href={`${base}/text`} icon={TypeIcon} label="Text" />
           </SidebarMenu>
         </SidebarGroup>
 
