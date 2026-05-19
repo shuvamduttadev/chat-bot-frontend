@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { getChatbotAction, updateChatbotBehaviorSettingsAction } from "@/actions/chatbot.actions"
 import type { ChatbotBehaviorSettings } from "@/types/chatbot.types"
 import { Save, Brain, Languages, Sliders, Zap } from "lucide-react"
@@ -209,6 +210,7 @@ const defaultBehavior: ChatbotBehaviorSettings = {
 
 export default function PersonaSettingsPage() {
   const params = useParams()
+  const router = useRouter()
   const id = params.id as string
   const [isPending, startTransition] = useTransition()
   const [isLoading, setIsLoading] = useState(true)
@@ -219,13 +221,21 @@ export default function PersonaSettingsPage() {
     async function load() {
       setIsLoading(true)
       const res = await getChatbotAction(id)
-      if (res.success && res.data?.behavior_settings) {
-        setBeh({ ...defaultBehavior, ...res.data.behavior_settings })
+      if (res.success) {
+        if (res.data?.behavior_settings) {
+          setBeh({ ...defaultBehavior, ...res.data.behavior_settings })
+        }
+      } else {
+        if (res.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
       }
       setIsLoading(false)
     }
     load()
-  }, [id])
+  }, [id, router])
 
   const set = <K extends keyof ChatbotBehaviorSettings>(
     key: K,
@@ -234,9 +244,19 @@ export default function PersonaSettingsPage() {
 
   function handleSave() {
     startTransition(async () => {
-      await updateChatbotBehaviorSettingsAction(id, beh)
-      setSaved(true)
-      setTimeout(() => setSaved(false), 2500)
+      const res = await updateChatbotBehaviorSettingsAction(id, beh)
+      if (res.success) {
+        setSaved(true)
+        toast.success("Persona settings updated successfully")
+        setTimeout(() => setSaved(false), 2500)
+      } else {
+        if (res.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
+        toast.error(res.error?.message || "Failed to save persona settings")
+      }
     })
   }
 

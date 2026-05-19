@@ -70,6 +70,11 @@ export default function DashboardPage() {
     const response = await getChatbotsAction()
     if (response.success) {
       setApps(response.data)
+    } else {
+      if (response.error?.code === "UNAUTHORIZED") {
+        router.push("/login")
+        return
+      }
     }
     setIsLoading(false)
   }
@@ -88,6 +93,10 @@ export default function DashboardPage() {
       // Redirect to the new chatbot's page
       router.push(`/app/${response.data.id}`)
     } else {
+      if (response.error?.code === "UNAUTHORIZED") {
+        router.push("/login")
+        return
+      }
       alert(response.error.message || "Failed to create chatbot")
     }
   }

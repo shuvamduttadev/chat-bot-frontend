@@ -4,12 +4,11 @@ import { useEffect, useState, useTransition } from "react"
 import { getChatbotAction, updateChatbotAction, deleteChatbotAction } from "@/actions/chatbot.actions"
 import { useParams, useRouter } from "next/navigation"
 import type { ChatbotResponse } from "@/types/chatbot.types"
-import { Save, Trash2, Bot, Cpu, AlertTriangle } from "lucide-react"
+import { Save, Trash2, Bot, AlertTriangle, Shield, X } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Badge } from "@/components/ui/badge"
 import {
   Select,
   SelectContent,
@@ -34,40 +33,6 @@ import { toast } from "@/components/ui/sonner"
 /* Option data                                                           */
 /* ------------------------------------------------------------------ */
 
-const MODEL_PROVIDERS = [
-  { value: "openai", label: "OpenAI" },
-  { value: "anthropic", label: "Anthropic" },
-  { value: "google", label: "Google" },
-  { value: "mistral", label: "Mistral" },
-  { value: "cohere", label: "Cohere" },
-]
-
-const MODEL_NAMES: Record<string, { value: string; label: string }[]> = {
-  openai: [
-    { value: "gpt-4o", label: "GPT-4o" },
-    { value: "gpt-4o-mini", label: "GPT-4o Mini" },
-    { value: "gpt-4-turbo", label: "GPT-4 Turbo" },
-    { value: "gpt-3.5-turbo", label: "GPT-3.5 Turbo" },
-  ],
-  anthropic: [
-    { value: "claude-3-5-sonnet", label: "Claude 3.5 Sonnet" },
-    { value: "claude-3-opus", label: "Claude 3 Opus" },
-    { value: "claude-3-haiku", label: "Claude 3 Haiku" },
-  ],
-  google: [
-    { value: "gemini-1.5-pro", label: "Gemini 1.5 Pro" },
-    { value: "gemini-1.5-flash", label: "Gemini 1.5 Flash" },
-  ],
-  mistral: [
-    { value: "mistral-large", label: "Mistral Large" },
-    { value: "mistral-small", label: "Mistral Small" },
-  ],
-  cohere: [
-    { value: "command-r-plus", label: "Command R+" },
-    { value: "command-r", label: "Command R" },
-  ],
-}
-
 const STATUS_OPTIONS = [
   { value: "active", label: "Active" },
   { value: "disabled", label: "Disabled" },
@@ -90,8 +55,19 @@ export default function GeneralSettingsPage() {
 
   const [name, setName] = useState("")
   const [status, setStatus] = useState("active")
+  const [responseSource, setResponseSource] = useState("own_content")
+
+  // Silent state variables loaded from backend to prevent accidental override on PUT
   const [modelProvider, setModelProvider] = useState("")
   const [modelName, setModelName] = useState("")
+  const [modelRegion, setModelRegion] = useState("")
+  const [authApiUrl, setAuthApiUrl] = useState("")
+  const [dynamicUserFields, setDynamicUserFields] = useState("")
+
+  // Exposed spec fields
+  const [originsList, setOriginsList] = useState<string[]>([])
+  const [originInput, setOriginInput] = useState("")
+  const [authModel, setAuthModel] = useState("none")
 
   useEffect(() => {
     async function load() {
@@ -101,27 +77,115 @@ export default function GeneralSettingsPage() {
         setApp(res.data)
         setName(res.data.name ?? "")
         setStatus(res.data.status ?? "active")
+        setResponseSource(res.data.response_source ?? "own_content")
         setModelProvider(res.data.model_provider ?? "")
         setModelName(res.data.model_name ?? "")
+        setModelRegion(res.data.model_region ?? "")
+        setAuthApiUrl(res.data.auth_api_url ?? "")
+        setAuthModel(res.data.auth_model ?? "none")
+        setDynamicUserFields(
+          res.data.dynamic_user_fields
+            ? JSON.stringify(res.data.dynamic_user_fields, null, 2)
+            : ""
+        )
+
+        // Load CORS origins list
+        const rawOrigins = res.data.allowed_origins ?? ""
+        if (rawOrigins.trim() === "" || rawOrigins === "*") {
+          setOriginsList(["*"])
+        } else {
+          setOriginsList(rawOrigins.split(",").map((o) => o.trim()).filter(Boolean))
+        }
+      } else {
+        if (!res.success && res.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
       }
       setIsLoading(false)
     }
     load()
-  }, [id])
+  }, [id, router])
+
+  function addOrigin() {
+    const val = originInput.trim()
+    if (!val) return
+
+    // Prevent duplicates
+    if (originsList.includes(val)) {
+      setOriginInput("")
+      return
+    }
+
+    // If adding a specific domain and list currently has only "*", remove "*"
+    let newList = [...originsList]
+    if (val !== "*" && newList.length === 1 && newList[0] === "*") {
+      newList = []
+    }
+
+    // If adding "*" and there are other specific domains, replace all with "*"
+    if (val === "*") {
+      newList = ["*"]
+    } else {
+      newList.push(val)
+    }
+
+    setOriginsList(newList)
+    setOriginInput("")
+  }
+
+  function removeOrigin(indexToRemove: number) {
+    const newList = originsList.filter((_, idx) => idx !== indexToRemove)
+    // If list becomes empty, default back to "*" (allow all)
+    if (newList.length === 0) {
+      setOriginsList(["*"])
+    } else {
+      setOriginsList(newList)
+    }
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
+      e.preventDefault()
+      addOrigin()
+    }
+  }
 
   function handleSave() {
+    let parsedDynamicFields: Record<string, any> | null = null
+    if (dynamicUserFields.trim()) {
+      try {
+        parsedDynamicFields = JSON.parse(dynamicUserFields)
+      } catch {
+        // Keep existing parsed JSON or null if hidden
+      }
+    }
+
     startTransition(async () => {
+      const originsString = originsList.join(",")
       const res = await updateChatbotAction(id, {
         name,
         status,
         model_provider: modelProvider || null,
         model_name: modelName || null,
+        model_region: modelRegion || null,
+        auth_model: authModel,
+        auth_api_url: authApiUrl || null,
+        allowed_origins: originsString || "*",
+        response_source: responseSource,
+        dynamic_user_fields: parsedDynamicFields,
       })
       if (res.success) {
         setSaved(true)
         toast.success("Settings updated successfully")
         setTimeout(() => setSaved(false), 2500)
       } else {
+        if (res.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
         toast.error(res.error?.message || "Failed to update settings")
       }
     })
@@ -134,6 +198,11 @@ export default function GeneralSettingsPage() {
       toast.success("Chatbot deleted successfully")
       router.push("/app")
     } else {
+      if (res.error?.code === "UNAUTHORIZED") {
+        toast.error("Session expired. Redirecting to login...")
+        router.push("/login")
+        return
+      }
       toast.error(res.error?.message || "Failed to delete chatbot")
       setIsDeleting(false)
     }
@@ -150,8 +219,6 @@ export default function GeneralSettingsPage() {
     )
   }
 
-  const availableModels = modelProvider ? (MODEL_NAMES[modelProvider] ?? []) : []
-
   return (
     <div className="flex-1 p-6 lg:p-8 max-w-3xl space-y-6">
 
@@ -159,7 +226,7 @@ export default function GeneralSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">General</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Basic chatbot identity, status, and model configuration.
+          Basic chatbot identity, status, and CORS parameters.
         </p>
       </div>
 
@@ -203,107 +270,92 @@ export default function GeneralSettingsPage() {
             </Select>
           </div>
 
-          {app?.api_key && (
-            <div className="grid gap-2">
-              <Label>API Key</Label>
-              <div className="flex items-center gap-2">
-                <Input
-                  readOnly
-                  value={app.api_key}
-                  className="font-mono text-xs bg-muted/50"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => navigator.clipboard.writeText(app.api_key)}
-                  className="shrink-0"
-                >
-                  Copy
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Use this key to authenticate API requests.
-              </p>
-            </div>
-          )}
+          <div className="grid gap-2">
+            <Label htmlFor="gen-response-source">Response Source</Label>
+            <Select value={responseSource} onValueChange={setResponseSource}>
+              <SelectTrigger id="gen-response-source">
+                <SelectValue placeholder="Select response source" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="own_content">Knowledge Base Only</SelectItem>
+                <SelectItem value="llm_general">LLM General Knowledge Only</SelectItem>
+                <SelectItem value="hybrid">Hybrid (Both)</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground">
+              Configure where the chatbot retrieves information to answer user queries.
+            </p>
+          </div>
         </CardContent>
       </Card>
 
-      {/* Model Configuration */}
+      {/* Security & Integrations */}
       <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-violet-50 dark:bg-violet-900/20 p-2.5 shrink-0">
-              <Cpu className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 p-2.5 shrink-0">
+              <Shield className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div>
-              <CardTitle className="text-base">AI Model</CardTitle>
+              <CardTitle className="text-base">Security & Integrations</CardTitle>
               <CardDescription>
-                Select the LLM provider and model that powers your chatbot.
+                Configure CORS origins and security settings.
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label htmlFor="gen-provider">Provider</Label>
-              <Select
-                value={modelProvider}
-                onValueChange={(v) => {
-                  setModelProvider(v)
-                  setModelName("")
-                }}
-              >
-                <SelectTrigger id="gen-provider">
-                  <SelectValue placeholder="Select provider" />
-                </SelectTrigger>
-                <SelectContent>
-                  {MODEL_PROVIDERS.map((p) => (
-                    <SelectItem key={p.value} value={p.value}>
-                      {p.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {/* Tag-based CORS Allowed Origins input */}
+          <div className="grid gap-2">
+            <Label htmlFor="gen-origins">Allowed Origins (CORS)</Label>
+            <div className="flex flex-wrap gap-2 p-2 bg-background border border-input rounded-md min-h-[42px] focus-within:ring-2 focus-within:ring-blue-600/30 focus-within:border-blue-600">
+              {originsList.map((tag, idx) => (
+                <span
+                  key={idx}
+                  className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md font-medium select-none ${
+                    tag === "*"
+                      ? "bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400 border border-amber-200/50"
+                      : "bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 border border-blue-100/50 dark:border-blue-900/30"
+                  }`}
+                >
+                  {tag === "*" ? "Allow all domains (*)" : tag}
+                  <button
+                    type="button"
+                    onClick={() => removeOrigin(idx)}
+                    className="hover:bg-black/10 dark:hover:bg-white/10 rounded-full p-0.5"
+                  >
+                    <X className="h-3 w-3 shrink-0" />
+                  </button>
+                </span>
+              ))}
+              <input
+                id="gen-origins"
+                type="text"
+                value={originInput}
+                onChange={(e) => setOriginInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                onBlur={addOrigin}
+                placeholder={originsList.includes("*") ? "Add a domain (e.g. https://mywebsite.com)" : "Add more domains..."}
+                className="flex-1 bg-transparent border-0 outline-none text-sm placeholder:text-muted-foreground min-w-[150px] h-7 focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 focus:outline-none"
+              />
             </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="gen-model">Model</Label>
-              {availableModels.length > 0 ? (
-                <Select value={modelName} onValueChange={setModelName}>
-                  <SelectTrigger id="gen-model">
-                    <SelectValue placeholder="Select model" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableModels.map((m) => (
-                      <SelectItem key={m.value} value={m.value}>
-                        {m.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <Input
-                  id="gen-model"
-                  value={modelName}
-                  onChange={(e) => setModelName(e.target.value)}
-                  placeholder="e.g. gpt-4o"
-                  disabled={!modelProvider}
-                />
-              )}
-            </div>
+            <p className="text-xs text-muted-foreground">
+              Press <kbd className="px-1.5 py-0.5 bg-muted rounded border text-[10px]">Enter</kbd> or <kbd className="px-1.5 py-0.5 bg-muted rounded border text-[10px]">Comma</kbd> after typing a domain. Default is <code className="text-amber-600 dark:text-amber-400 font-mono font-medium">*</code> which allows all origins.
+            </p>
           </div>
 
-          {modelProvider && modelName && (
-            <Badge
-              variant="secondary"
-              className="bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400 gap-1.5 text-xs py-1 px-3"
-            >
-              <Cpu className="h-3 w-3" />
-              {MODEL_PROVIDERS.find((p) => p.value === modelProvider)?.label} · {modelName}
-            </Badge>
-          )}
+          <div className="grid gap-2 max-w-xs">
+            <Label htmlFor="gen-auth-model">Authentication Model</Label>
+            <Select value={authModel} onValueChange={setAuthModel}>
+              <SelectTrigger id="gen-auth-model">
+                <SelectValue placeholder="Select auth model" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">None</SelectItem>
+                <SelectItem value="opt">Opt</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
 

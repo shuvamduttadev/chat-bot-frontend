@@ -37,6 +37,10 @@ export async function proxy(request: NextRequest) {
 
   if (!token) {
     if (isProtectedAppRoute(pathname)) {
+      if (request.method === "POST") {
+        // Allow the Server Action to handle the unauthorized response and trigger client-side redirect
+        return NextResponse.next()
+      }
       return NextResponse.redirect(new URL("/login", request.url))
     }
     return NextResponse.next()
@@ -45,6 +49,10 @@ export async function proxy(request: NextRequest) {
   const isValid = await verifyToken(token)
 
   if (!isValid) {
+    if (request.method === "POST") {
+      // Allow the Server Action to handle the unauthorized response and trigger client-side redirect
+      return NextResponse.next()
+    }
     const res = NextResponse.redirect(new URL("/login", request.url))
     res.cookies.delete("access_token")
     return res

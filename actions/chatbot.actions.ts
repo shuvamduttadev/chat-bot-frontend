@@ -1,6 +1,8 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
+import type { ApiResponse } from "@/lib/api"
 import {
   createChatbot,
   getChatbots,
@@ -18,14 +20,19 @@ import type {
   ChatbotBehaviorSettingsUpdate,
 } from "@/types/chatbot.types"
 
+// Central helper to process chatbot API responses
+function handleAuthRedirect<T>(response: ApiResponse<T>): ApiResponse<T> {
+  return response
+}
+
 export async function getChatbotsAction() {
   const response = await getChatbots()
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function getChatbotAction(chatbotId: string) {
   const response = await getChatbot(chatbotId)
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function createChatbotAction(name: string) {
@@ -36,7 +43,7 @@ export async function createChatbotAction(name: string) {
   if (response.success) {
     revalidatePath("/app")
   }
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function updateChatbotAction(
@@ -47,7 +54,7 @@ export async function updateChatbotAction(
   if (response.success) {
     revalidatePath(`/app/${chatbotId}/settings`)
   }
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function updateChatbotUISettingsAction(
@@ -58,7 +65,7 @@ export async function updateChatbotUISettingsAction(
   if (response.success) {
     revalidatePath(`/app/${chatbotId}/settings/appearance`)
   }
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function updateChatbotBehaviorSettingsAction(
@@ -69,7 +76,7 @@ export async function updateChatbotBehaviorSettingsAction(
   if (response.success) {
     revalidatePath(`/app/${chatbotId}/settings/persona`)
   }
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function deleteChatbotAction(chatbotId: string) {
@@ -77,12 +84,12 @@ export async function deleteChatbotAction(chatbotId: string) {
   if (response.success) {
     revalidatePath("/app")
   }
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function getChatbotAppearanceAction(chatbotId: string) {
   const response = await getChatbotAppearance(chatbotId)
-  return response
+  return handleAuthRedirect(response)
 }
 
 export async function updateChatbotAppearanceAction(
@@ -93,5 +100,5 @@ export async function updateChatbotAppearanceAction(
   if (response.success) {
     revalidatePath(`/app/${chatbotId}/appearance`)
   }
-  return response
+  return handleAuthRedirect(response)
 }

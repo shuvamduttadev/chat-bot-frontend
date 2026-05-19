@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import { getChatbotAction } from "@/actions/chatbot.actions"
 import type { ChatbotResponse } from "@/types/chatbot.types"
 import { 
@@ -18,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export default function AppDashboard() {
   const params = useParams()
+  const router = useRouter()
   const id = params.id as string
   const [app, setApp] = useState<ChatbotResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -28,11 +30,17 @@ export default function AppDashboard() {
       const response = await getChatbotAction(id)
       if (response.success) {
         setApp(response.data)
+      } else {
+        if (response.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
       }
       setIsLoading(false)
     }
     loadApp()
-  }, [id])
+  }, [id, router])
 
   if (isLoading) {
     return (

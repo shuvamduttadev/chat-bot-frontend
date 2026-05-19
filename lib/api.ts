@@ -96,6 +96,37 @@ export async function apiClient<T>(
 
   const payload = await safeReadJson(res)
 
+  // Check for 401 Unauthorized or explicit invalid token errors early to handle session expiration uniformly.
+  // We ignore /auth/login and /auth/register to allow incorrect email or password errors to propagate.
+  const isAuthRequest = endpoint.includes("/auth/login") || endpoint.includes("/auth/register")
+  const payloadObj = payload as any
+  const isUnauthorized =
+    !isAuthRequest &&
+    (res.status === 401 ||
+      (payloadObj &&
+        typeof payloadObj === "object" &&
+        "success" in payloadObj &&
+        !payloadObj.success &&
+        payloadObj.error &&
+        (payloadObj.error.code === "UNAUTHORIZED" ||
+          payloadObj.error.code === "INVALID_TOKEN")))
+
+  if (isUnauthorized) {
+    try {
+      const cookieStore = await cookies()
+      cookieStore.delete(tokenCookieName)
+    } catch {
+      // Silently ignore if cookies cannot be modified during render
+    }
+    return {
+      success: false,
+      error: {
+        code: "UNAUTHORIZED",
+        message: "Session expired. Please log in again.",
+      },
+    }
+  }
+
   // 🔥 If server didn't return JSON
   if (!payload || typeof payload !== "object") {
     return {

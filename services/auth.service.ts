@@ -3,6 +3,7 @@ import type {
   AuthTokenResponse,
   VerifyTokenResponse,
 } from "@/types/auth.types"
+import type { User } from "@/types/user.types"
 
 /* ------------------------------------------------ */
 /* REGISTER */
@@ -13,7 +14,7 @@ export async function register(params: {
   password: string
   full_name?: string
 }): Promise<ApiResponse<AuthTokenResponse>> {
-  const form = new FormData()
+  const form = new URLSearchParams()
 
   form.append("email", params.email)
   form.append("password", params.password)
@@ -36,7 +37,7 @@ export async function login(params: {
   email: string
   password: string
 }): Promise<ApiResponse<AuthTokenResponse>> {
-  const form = new FormData()
+  const form = new URLSearchParams()
 
   form.append("email", params.email)
   form.append("password", params.password)
@@ -48,7 +49,17 @@ export async function login(params: {
 }
 
 /* ------------------------------------------------ */
-/* VERIFY TOKEN */
+/* GET CURRENT USER (ME) */
+/* ------------------------------------------------ */
+
+export async function getCurrentUser(): Promise<ApiResponse<User>> {
+  return apiClient<User>("/v1/auth/me", {
+    method: "GET",
+  })
+}
+
+/* ------------------------------------------------ */
+/* VERIFY TOKEN (DEPRECATED) */
 /* ------------------------------------------------ */
 
 export async function verifyToken(params: {

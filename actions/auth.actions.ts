@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
-import { login, register, verifyToken } from "@/services/auth.service"
+import { login, register, getCurrentUser } from "@/services/auth.service"
 
 export type AuthActionState =
   | { ok: true }
@@ -154,13 +154,14 @@ export async function verifySessionOrNull(): Promise<{
 
   if (!token) return null
 
-  const response = await verifyToken({
-    token,
-    token_type: "access",
-  })
+  const response = await getCurrentUser()
 
-  if (!response.success || !response.data?.valid) {
-    cookieStore.delete(ACCESS_TOKEN_COOKIE)
+  if (!response.success) {
+    try {
+      cookieStore.delete(ACCESS_TOKEN_COOKIE)
+    } catch {
+      // Silently ignore if cookies cannot be modified during render
+    }
     return null
   }
 

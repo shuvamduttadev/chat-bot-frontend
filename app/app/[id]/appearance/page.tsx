@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
+import { toast } from "sonner"
 import {
   getChatbotAppearanceAction,
   updateChatbotAppearanceAction,
@@ -140,6 +141,7 @@ function ToggleRow({
 
 export default function AppearanceSettingsPage() {
   const params = useParams()
+  const router = useRouter()
   const id = params.id as string
   const [isPending, startTransition] = useTransition()
   const [isLoading, setIsLoading] = useState(true)
@@ -152,11 +154,17 @@ export default function AppearanceSettingsPage() {
       const res = await getChatbotAppearanceAction(id)
       if (res.success && res.data) {
         setUI(res.data)
+      } else {
+        if (!res.success && res.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
       }
       setIsLoading(false)
     }
     load()
-  }, [id])
+  }, [id, router])
 
   const set = <K extends keyof ChatbotUISettings>(key: K, val: ChatbotUISettings[K]) =>
     setUI((prev) => (prev ? { ...prev, [key]: val } : null))
@@ -165,9 +173,19 @@ export default function AppearanceSettingsPage() {
     if (!ui) return
     startTransition(async () => {
       const { id: uiId, chatbot_id, ...payload } = ui
-      await updateChatbotAppearanceAction(id, payload)
-      setSaved(true)
-      setTimeout(() => setSaved(false), 2500)
+      const res = await updateChatbotAppearanceAction(id, payload)
+      if (res.success) {
+        setSaved(true)
+        toast.success("Appearance settings updated successfully")
+        setTimeout(() => setSaved(false), 2500)
+      } else {
+        if (res.error?.code === "UNAUTHORIZED") {
+          toast.error("Session expired. Redirecting to login...")
+          router.push("/login")
+          return
+        }
+        toast.error(res.error?.message || "Failed to save appearance settings")
+      }
     })
   }
 
