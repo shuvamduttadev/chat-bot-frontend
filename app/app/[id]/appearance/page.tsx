@@ -220,9 +220,9 @@ export default function AppearanceSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Colors</CardTitle>
-              <CardDescription>
+              {/* <CardDescription>
                 Set primary and text colors. All other shades are derived automatically.
-              </CardDescription>
+              </CardDescription> */}
             </div>
           </div>
         </CardHeader>
@@ -253,7 +253,7 @@ export default function AppearanceSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Branding</CardTitle>
-              <CardDescription>Logos, welcome message, and branding controls.</CardDescription>
+              {/* <CardDescription>Logos, welcome message, and branding controls.</CardDescription> */}
             </div>
           </div>
         </CardHeader>
@@ -268,17 +268,19 @@ export default function AppearanceSettingsPage() {
             />
           </div>
 
+          <div className="grid gap-2">
+            <Label htmlFor="logo-url">Brand Logo URL</Label>
+            <Input
+              id="logo-url"
+              value={ui.brand_logo_url ?? ""}
+              onChange={(e) => set("brand_logo_url", e.target.value)}
+              placeholder="https://example.com/logo.png"
+            />
+          </div>
+
           <div className="grid gap-5 sm:grid-cols-2">
-            <div className="grid gap-2">
-              <Label htmlFor="logo-url">Brand Logo URL</Label>
-              <Input
-                id="logo-url"
-                value={ui.brand_logo_url ?? ""}
-                onChange={(e) => set("brand_logo_url", e.target.value)}
-                placeholder="https://example.com/logo.png"
-              />
-            </div>
-            <div className="grid gap-2">
+
+            {/* <div className="grid gap-2">
               <Label htmlFor="chat-btn-icon">Chat Button Icon URL</Label>
               <Input
                 id="chat-btn-icon"
@@ -295,21 +297,21 @@ export default function AppearanceSettingsPage() {
                 onChange={(e) => set("agent_avatar_url", e.target.value)}
                 placeholder="https://example.com/avatar.png"
               />
-            </div>
+            </div> */}
           </div>
 
-          <ToggleRow
+          {/* <ToggleRow
             id="remove-branding"
             label="Remove Branding"
             description="Hide the 'Powered by' footer in the chat widget."
             checked={ui.remove_branding}
             onCheckedChange={(v) => set("remove_branding", v)}
-          />
+          /> */}
         </CardContent>
       </Card>
 
       {/* LAYOUT & TYPOGRAPHY */}
-      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+      {/* <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 p-2.5 shrink-0">
@@ -377,10 +379,10 @@ export default function AppearanceSettingsPage() {
             </div>
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* CHAT WINDOW */}
-      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+      {/* <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-blue-50 dark:bg-blue-900/20 p-2.5 shrink-0">
@@ -430,7 +432,7 @@ export default function AppearanceSettingsPage() {
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* INPUT & FEATURES */}
       <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
@@ -441,7 +443,7 @@ export default function AppearanceSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Input & Features</CardTitle>
-              <CardDescription>Control what users can do inside the chat input.</CardDescription>
+              {/* <CardDescription>Control what users can do inside the chat input.</CardDescription> */}
             </div>
           </div>
         </CardHeader>
@@ -467,15 +469,15 @@ export default function AppearanceSettingsPage() {
             </div>
           </div>
 
-          <div>
+          {/* <div>
             <ToggleRow id="allow-file" label="Allow File Upload" description="Let users attach files in chat." checked={ui.allow_file_upload} onCheckedChange={(v) => set("allow_file_upload", v)} />
             <ToggleRow id="allow-voice" label="Allow Voice to Text" description="Enable microphone input for voice messages." checked={ui.allow_voice_to_text} onCheckedChange={(v) => set("allow_voice_to_text", v)} />
-          </div>
+          </div> */}
         </CardContent>
       </Card>
 
       {/* CONVERSATION */}
-      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+      {/* <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 p-2.5 shrink-0">
@@ -492,10 +494,10 @@ export default function AppearanceSettingsPage() {
           <ToggleRow id="conv-clear" label="Allow Conversation Clear" checked={ui.allow_chat_conversation_clear} onCheckedChange={(v) => set("allow_chat_conversation_clear", v)} />
           <ToggleRow id="conv-delete" label="Allow Conversation Delete" checked={ui.allow_chat_conversation_delete} onCheckedChange={(v) => set("allow_chat_conversation_delete", v)} />
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* AUTO OPEN */}
-      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+      {/* <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-orange-50 dark:bg-orange-900/20 p-2.5 shrink-0">
@@ -551,7 +553,7 @@ export default function AppearanceSettingsPage() {
             onCheckedChange={(v) => set("rtl_mode", v)}
           />
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Save */}
       <div className="flex justify-end pb-8">

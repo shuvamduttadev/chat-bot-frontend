@@ -270,7 +270,7 @@ export default function GeneralSettingsPage() {
             </Select>
           </div>
 
-          <div className="grid gap-2">
+          {/* <div className="grid gap-2">
             <Label htmlFor="gen-response-source">Response Source</Label>
             <Select value={responseSource} onValueChange={setResponseSource}>
               <SelectTrigger id="gen-response-source">
@@ -285,7 +285,7 @@ export default function GeneralSettingsPage() {
             <p className="text-xs text-muted-foreground">
               Configure where the chatbot retrieves information to answer user queries.
             </p>
-          </div>
+          </div> */}
         </CardContent>
       </Card>
 
@@ -298,9 +298,9 @@ export default function GeneralSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Security & Integrations</CardTitle>
-              <CardDescription>
+              {/* <CardDescription>
                 Configure CORS origins and security settings.
-              </CardDescription>
+              </CardDescription> */}
             </div>
           </div>
         </CardHeader>
@@ -344,7 +344,7 @@ export default function GeneralSettingsPage() {
             </p>
           </div>
 
-          <div className="grid gap-2 max-w-xs">
+          {/* <div className="grid gap-2 max-w-xs">
             <Label htmlFor="gen-auth-model">Authentication Model</Label>
             <Select value={authModel} onValueChange={setAuthModel}>
               <SelectTrigger id="gen-auth-model">
@@ -355,7 +355,7 @@ export default function GeneralSettingsPage() {
                 <SelectItem value="opt">Opt</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </div> */}
         </CardContent>
       </Card>
 
