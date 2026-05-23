@@ -124,7 +124,7 @@ export interface ChatbotUIUpdateRequest {
   primary_color?: string | null
   text_color?: string | null
   brand_welcome_message?: string | null
-  brand_logo_url?: string | null
+  brand_logo?: string | null
   hide_tooltip?: boolean | null
   tooltip_text?: string | null
   font_size?: number | null

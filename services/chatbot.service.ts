@@ -98,7 +98,7 @@ export async function getChatbotAppearance(
     primary_color: data.primary_color,
     text_color: data.text_color,
     brand_welcome_message: data.brand_welcome_message,
-    brand_logo_url: data.brand_logo,
+    brand_logo: data.brand_logo,
     chat_button_icon_url: data.chat_button_icon,
     agent_avatar_url: data.agent_avatar_logo,
     hide_tooltip: !data.tooltip_show,
@@ -144,7 +144,7 @@ export async function updateChatbotAppearance(
   if (payload.brand_welcome_message !== undefined) {
     mapped.brand_welcome_message = payload.brand_welcome_message
   }
-  if (payload.brand_logo_url !== undefined) mapped.brand_logo_url = payload.brand_logo_url
+  if (payload.brand_logo !== undefined) mapped.brand_logo = payload.brand_logo
   if (payload.chat_button_icon_url !== undefined) {
     mapped.chat_button_icon_url = payload.chat_button_icon_url
   }
@@ -199,7 +199,7 @@ export async function updateChatbotAppearance(
     primary_color: data.primary_color,
     text_color: data.text_color,
     brand_welcome_message: data.brand_welcome_message,
-    brand_logo_url: data.brand_logo,
+    brand_logo: data.brand_logo,
     chat_button_icon_url: data.chat_button_icon,
     agent_avatar_url: data.agent_avatar_logo,
     hide_tooltip: !data.tooltip_show,
