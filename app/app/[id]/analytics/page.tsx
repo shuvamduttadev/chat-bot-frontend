@@ -50,12 +50,12 @@ export default function AnalyticsPage() {
   return (
     <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
       </div>
 
       {/* Coming Soon Section */}
       <div className="flex flex-1 items-center justify-center min-h-[60vh]">
-        <Card className="w-full max-w-lg border-none bg-card/40 backdrop-blur-xl shadow-none">
+        <Card className="w-full max-w-xl border-0 shadow-none bg-transparent">
           <CardContent className="flex flex-col items-center justify-center gap-4 py-16 text-center">
             <div className="rounded-2xl bg-primary/10 p-5">
               <Activity className="h-14 w-14 text-primary" />

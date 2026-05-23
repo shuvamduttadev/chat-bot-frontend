@@ -98,42 +98,6 @@ function ToggleRow({
   )
 }
 
-/* ------------------------------------------------------------------ */
-/* Default state                                                          */
-/* ------------------------------------------------------------------ */
-
-// const defaultUI: ChatbotUISettings = {
-//   primary_color: "#3b82f6",
-//   text_color: "#111827",
-//   brand_welcome_message: "Hello! How can I help you today?",
-//   brand_logo_url: "",
-//   chat_button_icon_url: "",
-//   agent_avatar_url: "",
-//   hide_tooltip: false,
-//   tooltip_text: "",
-//   font_size: null,
-//   font_family: "",
-//   chat_height: null,
-//   chat_width: null,
-//   chat_icon_size: null,
-//   allow_file_upload: false,
-//   allow_voice_to_text: false,
-//   input_placeholder: "",
-//   default_tab: "home",
-//   show_window_expand_collapse: true,
-//   show_feedback_button: false,
-//   show_copy_button: true,
-//   show_chat_menu: true,
-//   allow_chat_conversation_share: false,
-//   allow_chat_conversation_clear: true,
-//   allow_chat_conversation_delete: true,
-//   show_typing_indicator: true,
-//   agent_default_message: "",
-//   auto_open_mode: "disabled",
-//   auto_open_delay_seconds: null,
-//   rtl_mode: false,
-//   remove_branding: false,
-// }
 
 /* ------------------------------------------------------------------ */
 /* Page                                                                   */
@@ -198,7 +162,7 @@ export default function AppearanceSettingsPage() {
       <div className="flex flex-1 items-center justify-center p-12">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Loading appearance…</p>
+          {/* <p className="text-sm text-muted-foreground">Loading appearance…</p> */}
         </div>
       </div>
     )

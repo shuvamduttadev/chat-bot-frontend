@@ -11,6 +11,7 @@ import {
   Activity, 
   Clock, 
   ChevronRight,
+  AlertTriangle,
   // MoreHorizontal
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -53,9 +54,14 @@ export default function AppDashboard() {
   if (!app) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold">Chatbot not found</h2>
-          <p className="text-muted-foreground">{`The chatbot you are looking for does not exist or you don't have access.`}</p>
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 dark:bg-red-900/20">
+            <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold">Chatbot not found</h2>
+            <p className="text-muted-foreground">{`The chatbot you are looking for does not exist or you don't have access.`}</p>
+          </div>
         </div>
       </div>
     )
