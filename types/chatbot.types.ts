@@ -49,7 +49,7 @@ export interface ChatbotUISettings {
   text_color: string | null
 
   brand_welcome_message: string | null
-  brand_logo_url: string | null
+  brand_logo: string | null
   chat_button_icon_url: string | null
   agent_avatar_url: string | null
 

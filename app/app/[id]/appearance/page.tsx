@@ -272,8 +272,8 @@ export default function AppearanceSettingsPage() {
             <Label htmlFor="logo-url">Brand Logo URL</Label>
             <Input
               id="logo-url"
-              value={ui.brand_logo_url ?? ""}
-              onChange={(e) => set("brand_logo_url", e.target.value)}
+              value={ui.brand_logo ?? ""}
+              onChange={(e) => set("brand_logo", e.target.value)}
               placeholder="https://example.com/logo.png"
             />
           </div>

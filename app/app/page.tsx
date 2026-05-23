@@ -38,7 +38,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings, Sun, Moon, Monitor, Check, BadgeCheckIcon, LogOutIcon } from "lucide-react"
+import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings, Sun, Moon, Monitor, Check, BadgeCheckIcon, LogOutIcon, Archive, Ban } from "lucide-react"
 
 import {
   Table,
@@ -61,11 +61,7 @@ export default function DashboardPage() {
   const { theme, setTheme } = useTheme()
   const router = useRouter()
 
-  useEffect(() => {
-    fetchApps()
-  }, [])
-
-  const fetchApps = async () => {
+  async function fetchApps() {
     setIsLoading(true)
     const response = await getChatbotsAction()
     if (response.success) {
@@ -78,6 +74,13 @@ export default function DashboardPage() {
     }
     setIsLoading(false)
   }
+
+  useEffect(() => {
+    // Data fetch on mount (server action -> client state)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchApps()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleCreateApp = async () => {
     const trimmedName = newAppName.trim()
@@ -105,15 +108,50 @@ export default function DashboardPage() {
     router.push(`/app/${id}`)
   }
 
-  const stats = useMemo(
-    () => [
-      { label: "Total apps", value: apps.length, icon: FolderPlus },
-      { label: "Active apps", value: apps.length, icon: Rocket },
-      { label: "Live metrics", value: "—", icon: BarChart3 },
-      { label: "New ideas", value: "—", icon: Sparkles },
-    ],
-    [apps.length]
-  )
+  const stats = useMemo(() => {
+    const counts = apps.reduce(
+      (acc, app) => {
+        const status = app.status?.toLowerCase() ?? "active"
+        if (status === "disabled") acc.disabled += 1
+        else if (status === "archived" || status === "archive") acc.archived += 1
+        else acc.active += 1
+        acc.total += 1
+        return acc
+      },
+      { total: 0, active: 0, disabled: 0, archived: 0 }
+    )
+
+    return [
+      {
+        label: "Total Apps",
+        value: counts.total,
+        icon: Rocket,
+        iconWrapClass:
+          "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
+      },
+      {
+        label: "Active Apps",
+        value: counts.active,
+        icon: Rocket,
+        iconWrapClass:
+          "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400",
+      },
+      {
+        label: "Disabled Apps",
+        value: counts.disabled,
+        icon: Rocket,
+        iconWrapClass:
+          "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400",
+      },
+      {
+        label: "Archived Apps",
+        value: counts.archived,
+        icon: Rocket,
+        iconWrapClass:
+          "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400",
+      },
+    ]
+  }, [apps])
 
   return (
     <>
@@ -211,7 +249,7 @@ export default function DashboardPage() {
                     <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
                     <h3 className="text-2xl font-bold">{stat.value}</h3>
                   </div>
-                  <div className="rounded-full bg-blue-50 p-2 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400">
+                  <div className={`rounded-full p-2 ${stat.iconWrapClass}`}>
                     <stat.icon className="h-5 w-5" />
                   </div>
                 </div>
@@ -287,9 +325,25 @@ export default function DashboardPage() {
                     <TableRow key={app.id} className="group hover:bg-muted/30 transition-colors">
                       <TableCell className="font-medium">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
-                            <Rocket className="h-4 w-4" />
-                          </div>
+                          {(() => {
+                            const status = app.status?.toLowerCase() || "active"
+                            let iconWrapClass =
+                              "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
+
+                            if (status === "disabled") {
+                              iconWrapClass =
+                                "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
+                            } else if (status === "archived") {
+                              iconWrapClass =
+                                "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+                            }
+
+                            return (
+                              <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${iconWrapClass}`}>
+                                <Rocket className="h-4 w-4" />
+                              </div>
+                            )
+                          })()}
                           {app.name}
                         </div>
                       </TableCell>
