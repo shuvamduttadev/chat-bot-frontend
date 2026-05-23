@@ -8,7 +8,7 @@ import {
   updateChatbotAppearanceAction,
 } from "@/actions/chatbot.actions"
 import type { ChatbotUISettings } from "@/types/chatbot.types"
-import { Save, Palette, Layout, MessageSquare, Sparkles, Eye, ToggleLeft, Timer } from "lucide-react"
+import { Save, Palette, Layout, MessageSquare, Sparkles, Eye, ToggleLeft, Timer, AlertTriangle } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -145,12 +145,14 @@ export default function AppearanceSettingsPage() {
   const id = params.id as string
   const [isPending, startTransition] = useTransition()
   const [isLoading, setIsLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
   const [saved, setSaved] = useState(false)
   const [ui, setUI] = useState<ChatbotUISettings | null>(null)
 
   useEffect(() => {
     async function load() {
       setIsLoading(true)
+      setNotFound(false)
       const res = await getChatbotAppearanceAction(id)
       if (res.success && res.data) {
         setUI(res.data)
@@ -160,6 +162,8 @@ export default function AppearanceSettingsPage() {
           router.push("/login")
           return
         }
+        setUI(null)
+        setNotFound(true)
       }
       setIsLoading(false)
     }
@@ -189,12 +193,28 @@ export default function AppearanceSettingsPage() {
     })
   }
 
-  if (isLoading || !ui) {
+  if (isLoading) {
     return (
       <div className="flex flex-1 items-center justify-center p-12">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Loading appearance…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (notFound || !ui) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 dark:bg-red-900/20">
+            <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold">Chatbot not found</h2>
+            <p className="text-muted-foreground">{`The chatbot you are looking for does not exist or you don't have access.`}</p>
+          </div>
         </div>
       </div>
     )

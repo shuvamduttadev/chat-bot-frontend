@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { getChatbotAction, updateChatbotBehaviorSettingsAction } from "@/actions/chatbot.actions"
 import type { ChatbotBehaviorSettings } from "@/types/chatbot.types"
-import { Save, Brain, Languages, Sliders, Zap } from "lucide-react"
+import { Save, Brain, Languages, Sliders, Zap, AlertTriangle } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -74,15 +74,14 @@ function ShadcnSelect({
   id: string
   label: string
   value: string
-  options: string[] | { value: string; label: string }[]
+  options: Array<string | { value: string; label: string }>
   onChange: (v: string) => void
 }) {
-  const normalised: { value: string; label: string }[] =
-    (options as any[]).map((o) =>
-      typeof o === "string"
-        ? { value: o, label: o.charAt(0).toUpperCase() + o.slice(1) }
-        : o
-    )
+  const normalised = options.map((o): { value: string; label: string } =>
+    typeof o === "string"
+      ? { value: o, label: o.charAt(0).toUpperCase() + o.slice(1) }
+      : o
+  )
 
   return (
     <div className="grid gap-2">
@@ -214,14 +213,16 @@ export default function PersonaSettingsPage() {
   const id = params.id as string
   const [isPending, startTransition] = useTransition()
   const [isLoading, setIsLoading] = useState(true)
+  const [notFound, setNotFound] = useState(false)
   const [saved, setSaved] = useState(false)
   const [beh, setBeh] = useState<ChatbotBehaviorSettings>(defaultBehavior)
 
   useEffect(() => {
     async function load() {
       setIsLoading(true)
+      setNotFound(false)
       const res = await getChatbotAction(id)
-      if (res.success) {
+      if (res.success && res.data) {
         if (res.data?.behavior_settings) {
           setBeh({ ...defaultBehavior, ...res.data.behavior_settings })
         }
@@ -231,6 +232,7 @@ export default function PersonaSettingsPage() {
           router.push("/login")
           return
         }
+        setNotFound(true)
       }
       setIsLoading(false)
     }
@@ -266,6 +268,22 @@ export default function PersonaSettingsPage() {
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Loading..</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (notFound) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 dark:bg-red-900/20">
+            <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold">Chatbot not found</h2>
+            <p className="text-muted-foreground">{`The chatbot you are looking for does not exist or you don't have access.`}</p>
+          </div>
         </div>
       </div>
     )

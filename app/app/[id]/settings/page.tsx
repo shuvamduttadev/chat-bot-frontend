@@ -52,6 +52,7 @@ export default function GeneralSettingsPage() {
   const [isPending, startTransition] = useTransition()
   const [isDeleting, setIsDeleting] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [notFound, setNotFound] = useState(false)
 
   const [name, setName] = useState("")
   const [status, setStatus] = useState("active")
@@ -72,6 +73,7 @@ export default function GeneralSettingsPage() {
   useEffect(() => {
     async function load() {
       setIsLoading(true)
+      setNotFound(false)
       const res = await getChatbotAction(id)
       if (res.success && res.data) {
         setApp(res.data)
@@ -102,6 +104,8 @@ export default function GeneralSettingsPage() {
           router.push("/login")
           return
         }
+        setApp(null)
+        setNotFound(true)
       }
       setIsLoading(false)
     }
@@ -153,10 +157,10 @@ export default function GeneralSettingsPage() {
   }
 
   function handleSave() {
-    let parsedDynamicFields: Record<string, any> | null = null
+    let parsedDynamicFields: Record<string, unknown> | null = null
     if (dynamicUserFields.trim()) {
       try {
-        parsedDynamicFields = JSON.parse(dynamicUserFields)
+        parsedDynamicFields = JSON.parse(dynamicUserFields) as Record<string, unknown>
       } catch {
         // Keep existing parsed JSON or null if hidden
       }
@@ -214,6 +218,22 @@ export default function GeneralSettingsPage() {
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Loading settings…</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (notFound || !app) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 dark:bg-red-900/20">
+            <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold">Chatbot not found</h2>
+            <p className="text-muted-foreground">{`The chatbot you are looking for does not exist or you don't have access.`}</p>
+          </div>
         </div>
       </div>
     )

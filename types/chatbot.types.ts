@@ -12,7 +12,7 @@ export interface ChatbotResponse {
   auth_api_url: string | null
   allowed_origins: string | null
   response_source: string
-  dynamic_user_fields: Record<string, any> | null
+  dynamic_user_fields: Record<string, unknown> | null
   created_at: string
   updated_at: string
   deleted_at: string | null
@@ -39,7 +39,7 @@ export interface ChatbotGeneralUpdate {
   auth_api_url?: string | null
   allowed_origins?: string | null
   response_source?: string | null
-  dynamic_user_fields?: Record<string, any> | null
+  dynamic_user_fields?: Record<string, unknown> | null
 }
 
 export interface ChatbotUISettings {
