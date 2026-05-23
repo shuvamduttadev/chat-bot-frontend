@@ -6,7 +6,16 @@ import { login, register, getCurrentUser } from "@/services/auth.service"
 
 export type AuthActionState =
   | { ok: true }
-  | { ok: false; message: string }
+  | {
+      ok: false
+      message: string
+      fieldErrors?: Partial<
+        Record<
+          "name" | "email" | "password" | "confirmPassword",
+          string
+        >
+      >
+    }
 
 const ACCESS_TOKEN_COOKIE = "access_token"
 
@@ -51,8 +60,19 @@ export async function loginAction(
   const password = String(formData.get("password") || "")
   const remember = String(formData.get("remember") || "") === "on"
 
-  if (!email || !password) {
-    return { ok: false, message: "Email and password are required." }
+  const fieldErrors: NonNullable<
+    Exclude<AuthActionState, { ok: true }>["fieldErrors"]
+  > = {}
+
+  if (!email) fieldErrors.email = "Email is required."
+  if (!password) fieldErrors.password = "Password is required."
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return {
+      ok: false,
+      message: "Please fix the highlighted fields.",
+      fieldErrors,
+    }
   }
 
   const response = await login({ email, password })
@@ -85,44 +105,38 @@ export async function signupAction(
   _prev: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const firstName = String(formData.get("firstName") || "").trim()
-  const lastName = String(formData.get("lastName") || "").trim()
+  const fullName = String(formData.get("name") || "").trim()
   const email = String(formData.get("email") || "").trim()
   const password = String(formData.get("password") || "")
   const confirmPassword = String(
     formData.get("confirmPassword") || ""
   )
-  const agreeToTerms =
-    String(formData.get("terms") || "") === "on"
 
-  if (!agreeToTerms) {
-    return {
-      ok: false,
-      message:
-        "You must agree to the terms and conditions.",
-    }
+  const fieldErrors: NonNullable<
+    Exclude<AuthActionState, { ok: true }>["fieldErrors"]
+  > = {}
+
+  if (!fullName) fieldErrors.name = "Full name is required."
+  if (!email) fieldErrors.email = "Email is required."
+  if (!password) fieldErrors.password = "Password is required."
+  if (!confirmPassword)
+    fieldErrors.confirmPassword = "Please confirm your password."
+  if (password && confirmPassword && password !== confirmPassword) {
+    fieldErrors.confirmPassword = "Passwords do not match."
   }
 
-  if (!email || !password) {
+  if (Object.keys(fieldErrors).length > 0) {
     return {
       ok: false,
-      message: "Email and password are required.",
+      message: "Please fix the highlighted fields.",
+      fieldErrors,
     }
   }
-
-  if (password !== confirmPassword) {
-    return {
-      ok: false,
-      message: "Passwords do not match.",
-    }
-  }
-
-  const fullName = `${firstName} ${lastName}`.trim()
 
   const response = await register({
     email,
     password,
-    full_name: fullName || undefined,
+    full_name: fullName,
   })
 
   if (!response.success) {

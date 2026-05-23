@@ -210,7 +210,7 @@
 import { useState } from "react";
 import { useActionState } from "react";
 import { ArrowLeft, Sparkles, ShieldCheck, Zap } from "lucide-react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -225,10 +225,23 @@ import {
 
 export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
-  const [state, formAction] = useActionState<AuthActionState, FormData>(
+  const [clientErrors, setClientErrors] = useState<
+    Partial<Record<"email" | "password", string>>
+  >({});
+  const [state, formAction, isPending] = useActionState<
+    AuthActionState,
+    FormData
+  >(
     loginAction,
     { ok: true }
   );
+
+  const serverFieldErrors = !state.ok ? state.fieldErrors ?? {} : {};
+  const emailError = clientErrors.email ?? serverFieldErrors.email;
+  const passwordError =
+    clientErrors.password ?? serverFieldErrors.password;
+
+  console.log("state", state)
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -324,7 +337,27 @@ export default function LoginForm() {
             </p>
 
             {/* Form */}
-            <form action={formAction} className="space-y-6">
+            <form
+              action={formAction}
+              className="space-y-6"
+              onSubmit={(e) => {
+                const form = e.currentTarget;
+                const formData = new FormData(form);
+                const email = String(formData.get("email") || "").trim();
+                const password = String(formData.get("password") || "");
+
+                const nextErrors: typeof clientErrors = {};
+                if (!email) nextErrors.email = "Email is required.";
+                if (!password) nextErrors.password = "Password is required.";
+
+                if (Object.keys(nextErrors).length > 0) {
+                  e.preventDefault();
+                  setClientErrors(nextErrors);
+                } else if (Object.keys(clientErrors).length > 0) {
+                  setClientErrors({});
+                }
+              }}
+            >
               {!state.ok ? (
                 <div className="p-3 rounded-xl text-sm border border-red-500/20 bg-red-500/10 text-red-500">
                   {state.message}
@@ -337,7 +370,7 @@ export default function LoginForm() {
                   htmlFor="email"
                   className="text-foreground font-medium"
                 >
-                  Email address
+                  Email address <span className="text-red-500">*</span>
                 </Label>
 
                 <Input
@@ -346,8 +379,23 @@ export default function LoginForm() {
                   type="email"
                   placeholder="name@gmail.com"
                   required
-                  className="h-11 rounded-xl border-border bg-muted/40 focus:bg-background"
+                  className={`h-11 rounded-xl border-border bg-muted/40 focus:bg-background ${
+                    emailError
+                      ? "border-red-500 focus-visible:border-red-500"
+                      : ""
+                  }`}
+                  onChange={() =>
+                    setClientErrors((prev) => {
+                      if (!prev.email) return prev;
+                      const next = { ...prev };
+                      delete next.email;
+                      return next;
+                    })
+                  }
                 />
+                {emailError ? (
+                  <p className="text-sm text-red-500">{emailError}</p>
+                ) : null}
               </div>
 
               {/* Password */}
@@ -356,7 +404,7 @@ export default function LoginForm() {
                   htmlFor="password"
                   className="text-foreground font-medium"
                 >
-                  Password
+                  Password <span className="text-red-500">*</span>
                 </Label>
 
                 <div className="relative">
@@ -366,8 +414,20 @@ export default function LoginForm() {
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••••"
                     required
-                    className="h-11 rounded-xl border-border bg-muted/40 focus:bg-background pr-11"
-                  />
+                    className={`h-11 rounded-xl border-border bg-muted/40 focus:bg-background pr-11 ${
+                      passwordError
+                        ? "border-red-500 focus-visible:border-red-500"
+                        : ""
+                    }`}
+                  onChange={() =>
+                    setClientErrors((prev) => {
+                      if (!prev.password) return prev;
+                      const next = { ...prev };
+                      delete next.password;
+                      return next;
+                    })
+                  }
+                />
 
                   <button
                     type="button"
@@ -381,14 +441,25 @@ export default function LoginForm() {
                     )}
                   </button>
                 </div>
+                {passwordError ? (
+                  <p className="text-sm text-red-500">{passwordError}</p>
+                ) : null}
               </div>
 
               {/* Login */}
               <Button
                 type="submit"
                 className="w-full h-11 rounded-xl font-semibold"
+                disabled={isPending}
               >
-                Login
+                {isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Logging in...
+                  </>
+                ) : (
+                  "Login"
+                )}
               </Button>
             </form>
 

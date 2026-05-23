@@ -266,6 +266,7 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
+  Loader2,
   ShieldCheck,
   Sparkles,
   Zap,
@@ -285,11 +286,25 @@ import {
 export default function SignupForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [clientErrors, setClientErrors] = useState<
+    Partial<
+      Record<"name" | "email" | "password" | "confirmPassword", string>
+    >
+  >({});
 
-  const [state, formAction] = useActionState<AuthActionState, FormData>(
-    signupAction,
-    { ok: true }
-  );
+  const [state, formAction, isPending] = useActionState<
+    AuthActionState,
+    FormData
+  >(signupAction, { ok: true });
+
+  const serverFieldErrors = !state.ok ? state.fieldErrors ?? {} : {};
+  const nameError = clientErrors.name ?? serverFieldErrors.name;
+  const emailError = clientErrors.email ?? serverFieldErrors.email;
+  const passwordError =
+    clientErrors.password ?? serverFieldErrors.password;
+  const confirmPasswordError =
+    clientErrors.confirmPassword ??
+    serverFieldErrors.confirmPassword;
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
@@ -386,7 +401,42 @@ export default function SignupForm() {
             </p>
 
             {/* Form */}
-            <form action={formAction} className="space-y-4">
+            <form
+              action={formAction}
+              className="space-y-4"
+              onSubmit={(e) => {
+                const form = e.currentTarget;
+                const formData = new FormData(form);
+                const name = String(formData.get("name") || "").trim();
+                const email = String(formData.get("email") || "").trim();
+                const password = String(formData.get("password") || "");
+                const confirmPassword = String(
+                  formData.get("confirmPassword") || ""
+                );
+
+                const nextErrors: typeof clientErrors = {};
+                if (!name) nextErrors.name = "Full name is required.";
+                if (!email) nextErrors.email = "Email is required.";
+                if (!password) nextErrors.password = "Password is required.";
+                if (!confirmPassword)
+                  nextErrors.confirmPassword =
+                    "Please confirm your password.";
+                if (
+                  password &&
+                  confirmPassword &&
+                  password !== confirmPassword
+                ) {
+                  nextErrors.confirmPassword = "Passwords do not match.";
+                }
+
+                if (Object.keys(nextErrors).length > 0) {
+                  e.preventDefault();
+                  setClientErrors(nextErrors);
+                } else if (Object.keys(clientErrors).length > 0) {
+                  setClientErrors({});
+                }
+              }}
+            >
               {!state.ok ? (
                 <div className="p-3 rounded-xl text-sm border border-red-500/20 bg-red-500/10 text-red-500">
                   {state.message}
@@ -396,7 +446,7 @@ export default function SignupForm() {
               {/* Name */}
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-foreground font-medium">
-                  Full Name
+                  Full Name <span className="text-red-500">*</span>
                 </Label>
 
                 <Input
@@ -405,14 +455,29 @@ export default function SignupForm() {
                   type="text"
                   placeholder="John Doe"
                   required
-                  className="h-11 rounded-xl border-border bg-muted/40 focus:bg-background"
+                  className={`h-11 rounded-xl border-border bg-muted/40 focus:bg-background ${
+                    nameError
+                      ? "border-red-500 focus-visible:border-red-500"
+                      : ""
+                  }`}
+                  onChange={() =>
+                    setClientErrors((prev) => {
+                      if (!prev.name) return prev;
+                      const next = { ...prev };
+                      delete next.name;
+                      return next;
+                    })
+                  }
                 />
+                {nameError ? (
+                  <p className="text-sm text-red-500">{nameError}</p>
+                ) : null}
               </div>
 
               {/* Email */}
               <div className="space-y-2">
                 <Label htmlFor="email" className="text-foreground font-medium">
-                  Email address
+                  Email address <span className="text-red-500">*</span>
                 </Label>
 
                 <Input
@@ -421,8 +486,23 @@ export default function SignupForm() {
                   type="email"
                   placeholder="name@gmail.com"
                   required
-                  className="h-11 rounded-xl border-border bg-muted/40 focus:bg-background"
+                  className={`h-11 rounded-xl border-border bg-muted/40 focus:bg-background ${
+                    emailError
+                      ? "border-red-500 focus-visible:border-red-500"
+                      : ""
+                  }`}
+                  onChange={() =>
+                    setClientErrors((prev) => {
+                      if (!prev.email) return prev;
+                      const next = { ...prev };
+                      delete next.email;
+                      return next;
+                    })
+                  }
                 />
+                {emailError ? (
+                  <p className="text-sm text-red-500">{emailError}</p>
+                ) : null}
               </div>
 
               {/* Password */}
@@ -431,7 +511,7 @@ export default function SignupForm() {
                   htmlFor="password"
                   className="text-foreground font-medium"
                 >
-                  Password
+                  Password <span className="text-red-500">*</span>
                 </Label>
 
                 <div className="relative">
@@ -441,7 +521,19 @@ export default function SignupForm() {
                     type={showPassword ? "text" : "password"}
                     placeholder="••••••••••"
                     required
-                    className="h-11 rounded-xl border-border bg-muted/40 focus:bg-background pr-11"
+                    className={`h-11 rounded-xl border-border bg-muted/40 focus:bg-background pr-11 ${
+                      passwordError
+                        ? "border-red-500 focus-visible:border-red-500"
+                        : ""
+                    }`}
+                    onChange={() =>
+                      setClientErrors((prev) => {
+                        if (!prev.password) return prev;
+                        const next = { ...prev };
+                        delete next.password;
+                        return next;
+                      })
+                    }
                   />
 
                   <button
@@ -456,6 +548,9 @@ export default function SignupForm() {
                     )}
                   </button>
                 </div>
+                {passwordError ? (
+                  <p className="text-sm text-red-500">{passwordError}</p>
+                ) : null}
               </div>
 
               {/* Confirm Password */}
@@ -464,7 +559,7 @@ export default function SignupForm() {
                   htmlFor="confirmPassword"
                   className="text-foreground font-medium"
                 >
-                  Confirm Password
+                  Confirm Password <span className="text-red-500">*</span>
                 </Label>
 
                 <div className="relative">
@@ -474,7 +569,19 @@ export default function SignupForm() {
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="••••••••••"
                     required
-                    className="h-11 rounded-xl border-border bg-muted/40 focus:bg-background pr-11"
+                    className={`h-11 rounded-xl border-border bg-muted/40 focus:bg-background pr-11 ${
+                      confirmPasswordError
+                        ? "border-red-500 focus-visible:border-red-500"
+                        : ""
+                    }`}
+                    onChange={() =>
+                      setClientErrors((prev) => {
+                        if (!prev.confirmPassword) return prev;
+                        const next = { ...prev };
+                        delete next.confirmPassword;
+                        return next;
+                      })
+                    }
                   />
 
                   <button
@@ -491,14 +598,27 @@ export default function SignupForm() {
                     )}
                   </button>
                 </div>
+                {confirmPasswordError ? (
+                  <p className="text-sm text-red-500">
+                    {confirmPasswordError}
+                  </p>
+                ) : null}
               </div>
 
               {/* Submit */}
               <Button
                 type="submit"
                 className="w-full h-11 rounded-xl font-semibold mt-6"
+                disabled={isPending}
               >
-                Create Account
+                {isPending ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  "Create Account"
+                )}
               </Button>
             </form>
 
