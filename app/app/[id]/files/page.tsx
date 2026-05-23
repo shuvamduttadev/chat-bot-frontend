@@ -90,7 +90,7 @@ export default function KnowledgeBaseFilesPage() {
   }, [])
 
   return (
-     <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
+    <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
         {/* Header */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
@@ -352,7 +352,7 @@ export default function KnowledgeBaseFilesPage() {
             <div className="grid gap-4 p-4 lg:hidden">
               {filteredFiles.map((file) => (
                 <div key={file.id} className="rounded-2xl border bg-background/50 p-4">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="rounded-xl bg-primary/10 p-2 shrink-0">
                         <FileText className="h-4 w-4 text-primary" />
@@ -370,21 +370,23 @@ export default function KnowledgeBaseFilesPage() {
                       </div>
                     </div>
 
-                    <Badge
-                      variant={file.status === "Indexed" ? "default" : "secondary"}
-                      className={file.status === "Indexed" ? "bg-emerald-500 hover:bg-emerald-500" : ""}
-                    >
-                      {file.status}
-                    </Badge>
+                    <div className="flex justify-end sm:justify-start">
+                      <Badge
+                        variant={file.status === "Indexed" ? "default" : "secondary"}
+                        className={file.status === "Indexed" ? "bg-emerald-500 hover:bg-emerald-500" : ""}
+                      >
+                        {file.status}
+                      </Badge>
+                    </div>
                   </div>
 
-                  <div className="mt-4 flex justify-end gap-2">
-                    <Button size="sm" variant="outline" className="rounded-xl">
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+                    <Button size="sm" variant="outline" className="w-full sm:w-auto rounded-xl">
                       <Eye className="mr-2 h-4 w-4" />
                       View
                     </Button>
 
-                    <Button size="sm" variant="destructive" className="rounded-xl">
+                    <Button size="sm" variant="destructive" className="w-full sm:w-auto rounded-xl">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete
                     </Button>
