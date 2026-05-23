@@ -226,7 +226,7 @@ export default function GeneralSettingsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">General</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Basic chatbot identity, status, and CORS parameters.
+          Basic chatbot identity, status, and security settings.
         </p>
       </div>
 
@@ -239,7 +239,7 @@ export default function GeneralSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Chatbot Info</CardTitle>
-              <CardDescription>Name and status of your chatbot.</CardDescription>
+              {/* <CardDescription>Name and status of your chatbot.</CardDescription> */}
             </div>
           </div>
         </CardHeader>

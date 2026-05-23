@@ -11,7 +11,7 @@ import {
   Activity, 
   Clock, 
   ChevronRight,
-  MoreHorizontal
+  // MoreHorizontal
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -55,7 +55,7 @@ export default function AppDashboard() {
       <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8">
         <div className="text-center">
           <h2 className="text-xl font-semibold">Chatbot not found</h2>
-          <p className="text-muted-foreground">The chatbot you are looking for does not exist or you don't have access.</p>
+          <p className="text-muted-foreground">{`The chatbot you are looking for does not exist or you don't have access.`}</p>
         </div>
       </div>
     )
@@ -79,7 +79,7 @@ export default function AppDashboard() {
     <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">{app.name}</h1>
-        <p className="text-muted-foreground">Monitor and manage your chatbot's performance and interactions.</p>
+        <p className="text-muted-foreground">{`Monitor and manage your chatbot's performance and interactions.`}</p>
       </div>
 
       {/* Stats Grid */}
@@ -179,4 +179,4 @@ export default function AppDashboard() {
       </div>
     </div>
   )
-}
+}

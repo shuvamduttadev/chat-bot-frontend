@@ -38,7 +38,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings, Sun, Moon, Monitor, Check } from "lucide-react"
+import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings, Sun, Moon, Monitor, Check, BadgeCheckIcon, LogOutIcon } from "lucide-react"
 
 import {
   Table,
@@ -126,12 +126,12 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm">
+            {/* <Button asChild variant="ghost" size="sm">
               <button className="flex items-center gap-2">
                 <Settings className="h-4 w-4" />
                 Settings
               </button>
-            </Button>
+            </Button> */}
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -146,15 +146,16 @@ export default function DashboardPage() {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>My Account</DropdownMenuLabel>
                   <DropdownMenuItem>
-                    Profile
-                    <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+                    <BadgeCheckIcon />
+                    Account
+                    {/* <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut> */}
                   </DropdownMenuItem>
-                  <DropdownMenuItem>
+                  {/* <DropdownMenuItem>
                     Settings
                     <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
-                  </DropdownMenuItem>
+                  </DropdownMenuItem> */}
                 </DropdownMenuGroup>
-                <DropdownMenuSeparator />
+                {/* <DropdownMenuSeparator /> */}
                 <DropdownMenuGroup>
                   <DropdownMenuSub>
                     <DropdownMenuSubTrigger>
@@ -186,8 +187,9 @@ export default function DashboardPage() {
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
                   <DropdownMenuItem className="text-red-600">
+                     <LogOutIcon />
                     Log out
-                    <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+                    {/* <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut> */}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>

@@ -40,12 +40,12 @@
 // }
 
 
-import { useParams } from "next/navigation"
+// import { useParams } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Activity } from "lucide-react"
 
 export default function AnalyticsPage() {
-  const params = useParams()
+  // const params = useParams()
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
@@ -62,14 +62,14 @@ export default function AnalyticsPage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-semibold tracking-tight">
+              <h4 className="text-md font-semibold tracking-tight">
                 Analytics Coming Soon
-              </h2>
+              </h4>
 
-              <p className="max-w-md text-sm text-muted-foreground">
+              {/* <p className="max-w-md text-sm text-muted-foreground">
                 We’re building powerful insights and reporting tools to help you
                 track chatbot performance, conversations, and user engagement.
-              </p>
+              </p> */}
             </div>
           </CardContent>
         </Card>

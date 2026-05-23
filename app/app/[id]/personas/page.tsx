@@ -265,7 +265,7 @@ export default function PersonaSettingsPage() {
       <div className="flex flex-1 items-center justify-center p-12">
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Loading persona…</p>
+          <p className="text-sm text-muted-foreground">Loading..</p>
         </div>
       </div>
     )
@@ -291,7 +291,7 @@ export default function PersonaSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Personality</CardTitle>
-              <CardDescription>Shape how your chatbot communicates with users.</CardDescription>
+              {/* <CardDescription>Shape how your chatbot communicates with users.</CardDescription> */}
             </div>
           </div>
         </CardHeader>
@@ -301,11 +301,12 @@ export default function PersonaSettingsPage() {
           <ShadcnSelect id="humor" label="Humor Level" value={beh.humor_level ?? "default"} options={HUMOR_LEVELS} onChange={(v) => set("humor_level", v)} />
           <ShadcnSelect id="emotion" label="Emotional Expression" value={beh.emotional_expression ?? "default"} options={EMOTIONAL_EXPRESSIONS} onChange={(v) => set("emotional_expression", v)} />
           <ShadcnSelect id="complexity" label="Response Complexity" value={beh.response_complexity ?? "default"} options={RESPONSE_COMPLEXITIES} onChange={(v) => set("response_complexity", v)} />
+          <ShadcnSelect id="lang-prof" label="Proficiency Level" value={beh.language_proficiency ?? "default"} options={LANGUAGE_PROFICIENCIES} onChange={(v) => set("language_proficiency", v)} />
         </CardContent>
       </Card>
 
       {/* LANGUAGE */}
-      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+      {/* <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-teal-50 dark:bg-teal-900/20 p-2.5 shrink-0">
@@ -317,12 +318,11 @@ export default function PersonaSettingsPage() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-3">
-          <ShadcnSelect id="lang-prof" label="Proficiency Level" value={beh.language_proficiency ?? "default"} options={LANGUAGE_PROFICIENCIES} onChange={(v) => set("language_proficiency", v)} />
+        <CardContent className="grid gap-5 sm:grid-cols-2">
           <ShadcnSelect id="input-lang" label="Input Language" value={beh.input_language ?? "default"} options={COMMON_LANGUAGES} onChange={(v) => set("input_language", v)} />
           <ShadcnSelect id="output-lang" label="Output Language" value={beh.output_language ?? "default"} options={COMMON_LANGUAGES} onChange={(v) => set("output_language", v)} />
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* MODEL PARAMETERS */}
       <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
@@ -333,7 +333,7 @@ export default function PersonaSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Model Parameters</CardTitle>
-              <CardDescription>Fine-tune how the AI model generates responses.</CardDescription>
+              {/* <CardDescription>Fine-tune how the AI model generates responses.</CardDescription> */}
             </div>
           </div>
         </CardHeader>
@@ -342,7 +342,7 @@ export default function PersonaSettingsPage() {
             <SliderField
               id="temperature"
               label="Temperature"
-              description="Higher = more creative. Lower = more deterministic."
+              description="Higher = creative, Lower = consistent."
               value={beh.temperature}
               min={0}
               max={2}
@@ -361,7 +361,7 @@ export default function PersonaSettingsPage() {
             />
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2">
+          {/* <div className="grid gap-5 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="max-tokens">Max Tokens</Label>
               <p className="text-xs text-muted-foreground -mt-1">Maximum tokens per response.</p>
@@ -390,7 +390,7 @@ export default function PersonaSettingsPage() {
                 </SelectContent>
               </Select>
             </div>
-          </div>
+          </div> */}
         </CardContent>
       </Card>
 
@@ -403,12 +403,12 @@ export default function PersonaSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Advanced & Prompts</CardTitle>
-              <CardDescription>System role, persona prompt, and reasoning controls.</CardDescription>
+              {/* <CardDescription>System role, persona prompt, and reasoning controls.</CardDescription> */}
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
-          <ToggleRow
+          {/* <ToggleRow
             id="adv-reasoning"
             label="Enable Advanced Reasoning"
             description="Use extended thinking / reasoning mode (where supported)."
@@ -421,12 +421,12 @@ export default function PersonaSettingsPage() {
             description="Prevent the chatbot from showing suggested follow-up questions."
             checked={beh.disable_auto_suggest_questions}
             onCheckedChange={(v) => set("disable_auto_suggest_questions", v)}
-          />
+          /> */}
 
           <div className="grid gap-2 pt-1">
             <Label htmlFor="system-role">System Role</Label>
             <p className="text-xs text-muted-foreground -mt-1">
-              Instructions sent at the system level to define the assistant's role.
+              {`Instructions sent at the system level to define the assistant's role.`}
             </p>
             <Textarea
               id="system-role"
@@ -453,7 +453,7 @@ export default function PersonaSettingsPage() {
             />
           </div>
 
-          <div className="grid gap-2">
+          {/* <div className="grid gap-2">
             <Label htmlFor="no-answer-msg">No Answer Message</Label>
             <p className="text-xs text-muted-foreground -mt-1">
               What to say when the bot cannot find an answer.
@@ -464,7 +464,7 @@ export default function PersonaSettingsPage() {
               onChange={(e) => set("no_answer_message", e.target.value)}
               placeholder="I'm sorry, I don't have information on that topic."
             />
-          </div>
+          </div> */}
         </CardContent>
       </Card>
 

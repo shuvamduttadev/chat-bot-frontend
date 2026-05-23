@@ -19,8 +19,11 @@ import {
 } from "@/components/ui/sidebar"
 import {
   GalleryVerticalEndIcon,
+  Bot,
+  Settings,
   LayoutDashboardIcon,
   BarChart2Icon,
+  CircleGauge,
   BookOpenIcon,
   PaletteIcon,
   BrainIcon,
@@ -28,6 +31,7 @@ import {
   LinkIcon,
   FileTextIcon,
   TypeIcon,
+  Rainbow
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -40,7 +44,7 @@ const data = {
   teams: [
     {
       name: "Chatbot AI",
-      logo: <GalleryVerticalEndIcon />,
+      logo: <Bot />,
       plan: "Pro",
     },
   ],
@@ -97,12 +101,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* ── Platform ── */}
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            <LayoutDashboardIcon className="h-1 w-1 shrink-0 text-blue-400" />
+            <BarChart2Icon className="h-1 w-1 shrink-0 text-blue-400" />
             Platform
           </SidebarGroupLabel>
           <SidebarMenu>
             <NavLink href={base} icon={LayoutDashboardIcon} label="Dashboard" exact />
-            <NavLink href={`${base}/analytics`} icon={BarChart2Icon} label="Analytics" />
+            <NavLink href={`${base}/analytics`} icon={CircleGauge} label="Analytics" />
           </SidebarMenu>
         </SidebarGroup>
 
@@ -122,7 +126,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         {/* ── Customization ── */}
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-            <PaletteIcon className="h-1 w-1 shrink-0 text-violet-400" />
+            <Rainbow className="h-1 w-1 shrink-0 text-violet-400" />
             Customization
           </SidebarGroupLabel>
           <SidebarMenu>
@@ -138,7 +142,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             Advanced
           </SidebarGroupLabel>
           <SidebarMenu>
-            <NavLink href={`${base}/settings`} icon={Settings2Icon} label="Settings" />
+            <NavLink href={`${base}/settings`} icon={Settings} label="Settings" />
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
