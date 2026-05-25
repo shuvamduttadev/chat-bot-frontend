@@ -1,15 +1,15 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
-  Eye,
   FileSpreadsheet,
   FileText,
-  FileType2,
+  RefreshCw,
   Search,
   Trash2,
   UploadCloud,
 } from "lucide-react"
+import { useParams } from "next/navigation"
 
 import {
   Dialog,
@@ -32,7 +32,6 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
 import {
   Table,
   TableBody,
@@ -41,53 +40,169 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { toast } from "@/components/ui/sonner"
+import { getChatbotFilesAction, uploadChatbotFilesAction } from "@/actions/file.actions"
+import { ALLOWED_EXTS, type ChatbotFileResponse } from "@/types/file.types"
 
-const mockFiles = [
-  {
-    id: 1,
-    name: "Product_Documentation.pdf",
-    type: "PDF",
-    size: "2.4 MB",
-    uploadedAt: "22 May 2026",
-    status: "Indexed",
-  },
-  {
-    id: 2,
-    name: "Customer_FAQ.docx",
-    type: "DOCX",
-    size: "1.1 MB",
-    uploadedAt: "21 May 2026",
-    status: "Processing",
-  },
-  {
-    id: 3,
-    name: "Pricing_Data.csv",
-    type: "CSV",
-    size: "850 KB",
-    uploadedAt: "20 May 2026",
-    status: "Indexed",
-  },
-]
+function extFromName(name: string): string {
+  const idx = name.lastIndexOf(".")
+  return idx >= 0 ? name.slice(idx + 1).toLowerCase() : ""
+}
+
+function fileName(f: ChatbotFileResponse): string {
+  return f.name || f.filename || f.file_name || "Untitled"
+}
+
+function fileExt(f: ChatbotFileResponse): string {
+  const fromFields = f.extension || f.ext || f.file_type || f.type
+  if (typeof fromFields === "string" && fromFields.trim()) return fromFields.trim().toUpperCase()
+  return extFromName(fileName(f)).toUpperCase() || "—"
+}
+
+function fileBytes(f: ChatbotFileResponse): number | null {
+  const v = f.size_bytes ?? f.bytes ?? f.size
+  return typeof v === "number" && Number.isFinite(v) ? v : null
+}
+
+function formatBytes(bytes: number | null): string {
+  if (bytes === null) return "—"
+  const units = ["B", "KB", "MB", "GB", "TB"]
+  let value = bytes
+  let idx = 0
+  while (value >= 1024 && idx < units.length - 1) {
+    value /= 1024
+    idx++
+  }
+  const digits = idx === 0 ? 0 : idx === 1 ? 0 : 1
+  return `${value.toFixed(digits)} ${units[idx]}`
+}
+
+function fileDate(f: ChatbotFileResponse): string {
+  const raw = f.uploaded_at || f.created_at || f.updated_at
+  if (!raw) return "—"
+  const d = new Date(raw)
+  if (Number.isNaN(d.getTime())) return raw
+  return new Intl.DateTimeFormat(undefined, { day: "2-digit", month: "short", year: "numeric" }).format(d)
+}
+
+function fileStatus(f: ChatbotFileResponse): string {
+  return (f.status as string) || "—"
+}
+
+function isCompletedStatus(status: string): boolean {
+  const s = status.toLowerCase()
+  return s.includes("indexed") || s.includes("completed") || s.includes("success")
+}
+
+function isProcessingStatus(status: string): boolean {
+  const s = status.toLowerCase()
+  return s.includes("processing") || s.includes("indexing") || s.includes("queued") || s.includes("running")
+}
+
+function isQueuedStatus(status: string): boolean {
+  const s = status.toLowerCase()
+  return s.includes("queued") || s.includes("pending") || s.includes("waiting")
+}
+
+function isFailedStatus(status: string): boolean {
+  const s = status.toLowerCase()
+  return s.includes("failed") || s.includes("error")
+}
+
+function statusBadgeClass(status: string): string {
+  if (isCompletedStatus(status)) return "bg-emerald-200 text-emerald-900 hover:bg-emerald-200"
+  if (isFailedStatus(status)) return "bg-red-500 text-white hover:bg-red-500"
+  if (isQueuedStatus(status)) return "bg-blue-500 text-white hover:bg-blue-500"
+  if (isProcessingStatus(status)) return "bg-blue-500 text-white hover:bg-blue-500"
+  return ""
+}
 
 export default function KnowledgeBaseFilesPage() {
+  const params = useParams()
+  const chatbotId = params.id as string
   const [dragActive, setDragActive] = useState(false)
   const [search, setSearch] = useState("")
   const [uploadOpen, setUploadOpen] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
+  const [files, setFiles] = useState<ChatbotFileResponse[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
+
+  async function loadFiles(opts?: { silent?: boolean }) {
+    const silent = opts?.silent ?? false
+    if (!silent) setIsLoading(true)
+    setIsRefreshing(silent)
+
+    const res = await getChatbotFilesAction(chatbotId)
+    if (res.success) {
+      setFiles(res.data ?? [])
+    } else {
+      toast.error(res.error?.message || "Failed to fetch files")
+    }
+    setIsLoading(false)
+    setIsRefreshing(false)
+  }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadFiles()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chatbotId])
+
   const filteredFiles = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return mockFiles
-    return mockFiles.filter((f) => f.name.toLowerCase().includes(q))
-  }, [search])
+    if (!q) return files
+    return files.filter((f) => fileName(f).toLowerCase().includes(q))
+  }, [files, search])
 
   const stats = useMemo(() => {
-    const total = mockFiles.length
-    const indexed = mockFiles.filter((f) => f.status === "Indexed").length
-    const processing = mockFiles.filter((f) => f.status === "Processing").length
-    return { total, indexed, processing }
-  }, [])
+    const total = files.length
+    const completed = files.filter((f) => isCompletedStatus(fileStatus(f))).length
+    const processing = files.filter((f) => isProcessingStatus(fileStatus(f)) && !isQueuedStatus(fileStatus(f))).length
+    const queued = files.filter((f) => isQueuedStatus(fileStatus(f))).length
+    return { total, completed, processing, queued }
+  }, [files])
+
+  function setSelectedWithValidation(next: File[]) {
+    const rejected: string[] = []
+    const accepted: File[] = []
+    const allowedExts: readonly string[] = ALLOWED_EXTS
+    for (const f of next) {
+      const ext = extFromName(f.name)
+      if (!allowedExts.includes(ext)) {
+        rejected.push(f.name)
+      } else {
+        accepted.push(f)
+      }
+    }
+
+    if (rejected.length > 0) {
+      toast.error(`Unsupported file type(s): ${rejected.join(", ")}. Allowed: ${ALLOWED_EXTS.join(", ")}`)
+    }
+    setSelectedFiles(accepted)
+  }
+
+  async function handleUpload() {
+    if (selectedFiles.length === 0 || isUploading) return
+    setIsUploading(true)
+
+    const form = new FormData()
+    for (const f of selectedFiles) form.append("files", f)
+
+    const res = await uploadChatbotFilesAction(chatbotId, form)
+    if (res.success) {
+      toast.success("Upload started")
+      setUploadOpen(false)
+      setSelectedFiles([])
+      await loadFiles({ silent: true })
+    } else {
+      toast.error(res.error?.message || "Upload failed")
+    }
+    setIsUploading(false)
+  }
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6 lg:p-8">
@@ -117,7 +232,7 @@ export default function KnowledgeBaseFilesPage() {
               <DialogHeader>
                 <DialogTitle>Upload files</DialogTitle>
                 <DialogDescription>
-                  Supported formats: PDF, DOCX, TXT, CSV (Max 10 MB each).
+                  Supported formats: PDF, DOC, DOCX, TXT.
                 </DialogDescription>
               </DialogHeader>
 
@@ -125,9 +240,10 @@ export default function KnowledgeBaseFilesPage() {
                 ref={fileInputRef}
                 type="file"
                 multiple
+                accept={ALLOWED_EXTS.map((e) => `.${e}`).join(",")}
                 className="hidden"
                 onChange={(e) =>
-                  setSelectedFiles(Array.from(e.target.files ?? []))
+                  setSelectedWithValidation(Array.from(e.target.files ?? []))
                 }
               />
 
@@ -147,7 +263,7 @@ export default function KnowledgeBaseFilesPage() {
                       e.preventDefault()
                       setDragActive(false)
                       const files = Array.from(e.dataTransfer.files ?? [])
-                      if (files.length > 0) setSelectedFiles(files)
+                      if (files.length > 0) setSelectedWithValidation(files)
                     }}
                   >
                     <div className="rounded-full bg-primary/10 p-4 transition-transform group-hover:scale-105">
@@ -177,16 +293,13 @@ export default function KnowledgeBaseFilesPage() {
                       </p>
                     </div>
 
-                    {/* Upload Progress Example */}
-                    <div className="mt-8 w-full max-w-md space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground">
-                          Uploading Product_Documentation.pdf
-                        </span>
-                        <span className="font-medium">72%</span>
+                    {selectedFiles.length > 0 ? (
+                      <div className="mt-6 w-full max-w-md space-y-2">
+                        <p className="text-xs text-muted-foreground">
+                          Selected ({selectedFiles.length}): {selectedFiles.map((f) => f.name).join(", ")}
+                        </p>
                       </div>
-                      <Progress value={72} className="h-2" />
-                    </div>
+                    ) : null}
                   </div>
                 </CardContent>
               </Card>
@@ -197,13 +310,10 @@ export default function KnowledgeBaseFilesPage() {
                 </Button>
                 <Button
                   className="bg-blue-600 hover:bg-blue-700"
-                  disabled={selectedFiles.length === 0}
-                  onClick={() => {
-                    // TODO: wire to backend upload endpoint
-                    setUploadOpen(false)
-                  }}
+                  disabled={selectedFiles.length === 0 || isUploading}
+                  onClick={handleUpload}
                 >
-                  Upload
+                  {isUploading ? "Uploading..." : "Upload"}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -228,8 +338,8 @@ export default function KnowledgeBaseFilesPage() {
           <Card className="border-border/60 bg-card/60 backdrop-blur">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-sm text-muted-foreground">Indexed</p>
-                <h3 className="mt-1 text-2xl font-bold">{stats.indexed}</h3>
+                <p className="text-sm text-muted-foreground">Completed</p>
+                <h3 className="mt-1 text-2xl font-bold">{stats.completed}</h3>
               </div>
 
               <div className="rounded-2xl bg-emerald-500/10 p-3">
@@ -254,12 +364,12 @@ export default function KnowledgeBaseFilesPage() {
           <Card className="border-border/60 bg-card/60 backdrop-blur">
             <CardContent className="flex items-center justify-between p-5">
               <div>
-                <p className="text-sm text-muted-foreground">Storage Used</p>
-                <h3 className="mt-1 text-2xl font-bold">—</h3>
+                <p className="text-sm text-muted-foreground">Queued</p>
+                <h3 className="mt-1 text-2xl font-bold">{stats.queued}</h3>
               </div>
 
               <div className="rounded-2xl bg-blue-500/10 p-3">
-                <FileType2 className="h-5 w-5 text-blue-500" />
+                <RefreshCw className="h-5 w-5 text-blue-500" />
               </div>
             </CardContent>
           </Card>
@@ -273,14 +383,27 @@ export default function KnowledgeBaseFilesPage() {
               <CardDescription>Manage uploaded knowledge documents</CardDescription>
             </div>
 
-            <div className="relative w-full sm:w-[280px]">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search files..."
-                className="pl-9"
-              />
+            <div className="flex w-full gap-2 sm:w-auto sm:items-center">
+              <div className="relative w-full sm:w-[280px]">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search files..."
+                  className="pl-9"
+                />
+              </div>
+
+              <Button
+                variant="outline"
+                size="icon"
+                className="shrink-0"
+                disabled={isRefreshing || isLoading}
+                onClick={() => loadFiles({ silent: true })}
+                title="Refresh"
+              >
+                <RefreshCw className={isRefreshing ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
+              </Button>
             </div>
           </CardHeader>
 
@@ -300,39 +423,47 @@ export default function KnowledgeBaseFilesPage() {
                 </TableHeader>
 
                 <TableBody>
-                  {filteredFiles.map((file) => (
-                    <TableRow key={file.id}>
+                  {isLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="py-10 text-center text-sm text-muted-foreground">
+                        Loading files...
+                      </TableCell>
+                    </TableRow>
+                  ) : filteredFiles.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="py-10 text-center text-sm text-muted-foreground">
+                        No files found.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredFiles.map((file, idx) => (
+                    <TableRow key={file.id ?? `${fileName(file)}-${idx}`}>
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <div className="rounded-xl bg-primary/10 p-2">
                             <FileText className="h-4 w-4 text-primary" />
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate font-medium">{file.name}</p>
+                            <p className="truncate font-medium">{fileName(file)}</p>
                           </div>
                         </div>
                       </TableCell>
 
-                      <TableCell>{file.type}</TableCell>
-                      <TableCell>{file.size}</TableCell>
-                      <TableCell>{file.uploadedAt}</TableCell>
+                      <TableCell>{fileExt(file)}</TableCell>
+                      <TableCell>{formatBytes(fileBytes(file))}</TableCell>
+                      <TableCell>{fileDate(file)}</TableCell>
 
                       <TableCell>
                         <Badge
-                          variant={file.status === "Indexed" ? "default" : "secondary"}
-                          className={
-                            file.status === "Indexed" ? "bg-emerald-500 hover:bg-emerald-500" : ""
-                          }
+                          variant="secondary"
+                          className={statusBadgeClass(fileStatus(file))}
                         >
-                          {file.status}
+                          {fileStatus(file)}
                         </Badge>
                       </TableCell>
 
                       <TableCell>
                         <div className="flex items-center justify-end gap-2">
-                          <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg">
-                            <Eye className="h-4 w-4" />
-                          </Button>
                           <Button
                             size="icon"
                             variant="ghost"
@@ -343,15 +474,25 @@ export default function KnowledgeBaseFilesPage() {
                         </div>
                       </TableCell>
                     </TableRow>
-                  ))}
+                  ))
+                  )}
                 </TableBody>
               </Table>
             </div>
 
             {/* Mobile Cards */}
             <div className="grid gap-4 p-4 lg:hidden">
-              {filteredFiles.map((file) => (
-                <div key={file.id} className="rounded-2xl border bg-background/50 p-4">
+              {isLoading ? (
+                <div className="rounded-2xl border bg-background/50 p-4 text-center text-sm text-muted-foreground">
+                  Loading files...
+                </div>
+              ) : filteredFiles.length === 0 ? (
+                <div className="rounded-2xl border bg-background/50 p-4 text-center text-sm text-muted-foreground">
+                  No files found.
+                </div>
+              ) : (
+              filteredFiles.map((file, idx) => (
+                <div key={file.id ?? `${fileName(file)}-${idx}`} className="rounded-2xl border bg-background/50 p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="rounded-xl bg-primary/10 p-2 shrink-0">
@@ -359,40 +500,36 @@ export default function KnowledgeBaseFilesPage() {
                       </div>
 
                       <div className="min-w-0">
-                        <p className="truncate font-medium">{file.name}</p>
+                        <p className="truncate font-medium">{fileName(file)}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                          <span>{file.type}</span>
+                          <span>{fileExt(file)}</span>
                           <span>•</span>
-                          <span>{file.size}</span>
+                          <span>{formatBytes(fileBytes(file))}</span>
                           <span>•</span>
-                          <span>{file.uploadedAt}</span>
+                          <span>{fileDate(file)}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="flex justify-end sm:justify-start">
                       <Badge
-                        variant={file.status === "Indexed" ? "default" : "secondary"}
-                        className={file.status === "Indexed" ? "bg-emerald-500 hover:bg-emerald-500" : ""}
+                        variant="secondary"
+                        className={statusBadgeClass(fileStatus(file))}
                       >
-                        {file.status}
+                        {fileStatus(file)}
                       </Badge>
                     </div>
                   </div>
 
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    <Button size="sm" variant="outline" className="w-full sm:w-auto rounded-xl">
-                      <Eye className="mr-2 h-4 w-4" />
-                      View
-                    </Button>
-
                     <Button size="sm" variant="destructive" className="w-full sm:w-auto rounded-xl">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete
                     </Button>
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </CardContent>
         </Card>
