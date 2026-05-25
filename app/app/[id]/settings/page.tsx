@@ -245,9 +245,9 @@ export default function GeneralSettingsPage() {
       {/* Page title */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight">General</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        {/* <p className="text-sm text-muted-foreground mt-1">
           Basic chatbot identity, status, and security settings.
-        </p>
+        </p> */}
       </div>
 
       {/* Chatbot Info */}
@@ -310,7 +310,7 @@ export default function GeneralSettingsPage() {
       </Card>
 
       {/* Security & Integrations */}
-      <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
+      {/* <Card className="border-border/50 bg-card/40 backdrop-blur-xl shadow-sm">
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 p-2.5 shrink-0">
@@ -318,14 +318,14 @@ export default function GeneralSettingsPage() {
             </div>
             <div>
               <CardTitle className="text-base">Security & Integrations</CardTitle>
-              {/* <CardDescription>
+              <CardDescription>
                 Configure CORS origins and security settings.
-              </CardDescription> */}
+              </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-5">
-          {/* Tag-based CORS Allowed Origins input */}
+        
           <div className="grid gap-2">
             <Label htmlFor="gen-origins">Allowed Origins (CORS)</Label>
             <div className="flex flex-wrap gap-2 p-2 bg-background border border-input rounded-md min-h-[42px] focus-within:ring-2 focus-within:ring-blue-600/30 focus-within:border-blue-600">
@@ -364,7 +364,7 @@ export default function GeneralSettingsPage() {
             </p>
           </div>
 
-          {/* <div className="grid gap-2 max-w-xs">
+          <div className="grid gap-2 max-w-xs">
             <Label htmlFor="gen-auth-model">Authentication Model</Label>
             <Select value={authModel} onValueChange={setAuthModel}>
               <SelectTrigger id="gen-auth-model">
@@ -375,9 +375,9 @@ export default function GeneralSettingsPage() {
                 <SelectItem value="opt">Opt</SelectItem>
               </SelectContent>
             </Select>
-          </div> */}
+          </div>
         </CardContent>
-      </Card>
+      </Card> */}
 
       {/* Save */}
       <div className="flex justify-end">

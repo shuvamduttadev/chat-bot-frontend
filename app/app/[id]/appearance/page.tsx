@@ -190,9 +190,9 @@ export default function AppearanceSettingsPage() {
       {/* Page title */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Appearance</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        {/* <p className="text-sm text-muted-foreground mt-1">
           Customize how your chatbot looks and behaves for users.
-        </p>
+        </p> */}
       </div>
 
       {/* COLORS */}

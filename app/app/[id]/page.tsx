@@ -112,8 +112,7 @@ export default function AppDashboard() {
 
       {/* Main Content Sections */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Chats Table */}
-        <Card className="lg:col-span-2 border-border/50 bg-card/30 backdrop-blur-xl">
+        {/* <Card className="lg:col-span-2 border-border/50 bg-card/30 backdrop-blur-xl">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
               <CardTitle>Recent Chats</CardTitle>
@@ -150,10 +149,10 @@ export default function AppDashboard() {
               ))}
             </div>
           </CardContent>
-        </Card>
+        </Card> */}
 
         {/* Chatbot Config Card */}
-        <Card className="border-border/50 bg-card/30 backdrop-blur-xl">
+        {/* <Card className="border-border/50 bg-card/30 backdrop-blur-xl">
           <CardHeader>
             <CardTitle>Quick Config</CardTitle>
             <CardDescription>Manage your chatbot settings.</CardDescription>
@@ -181,7 +180,7 @@ export default function AppDashboard() {
               Embed Chatbot
             </Button>
           </CardContent>
-        </Card>
+        </Card> */}
       </div>
     </div>
   )
