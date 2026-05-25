@@ -41,7 +41,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { toast } from "@/components/ui/sonner"
-import { getChatbotFilesAction, uploadChatbotFilesAction } from "@/actions/file.actions"
+import {
+  deleteChatbotFileAction,
+  getChatbotFilesAction,
+  uploadChatbotFilesAction,
+} from "@/actions/file.actions"
 import { ALLOWED_EXTS, type ChatbotFileResponse } from "@/types/file.types"
 
 function extFromName(name: string): string {
@@ -50,7 +54,7 @@ function extFromName(name: string): string {
 }
 
 function fileName(f: ChatbotFileResponse): string {
-  return f.name || f.filename || f.file_name || "Untitled"
+  return f.original_file_name || f.name || f.filename || f.file_name || "Untitled"
 }
 
 function fileExt(f: ChatbotFileResponse): string {
@@ -130,6 +134,7 @@ export default function KnowledgeBaseFilesPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   async function loadFiles(opts?: { silent?: boolean }) {
     const silent = opts?.silent ?? false
@@ -202,6 +207,28 @@ export default function KnowledgeBaseFilesPage() {
       toast.error(res.error?.message || "Upload failed")
     }
     setIsUploading(false)
+  }
+
+  async function handleDelete(file: ChatbotFileResponse) {
+    const fileId = file.id
+    if (!fileId) {
+      toast.error("Missing file id")
+      return
+    }
+    if (deletingId) return
+
+    const ok = window.confirm(`Delete "${fileName(file)}"?`)
+    if (!ok) return
+
+    setDeletingId(fileId)
+    const res = await deleteChatbotFileAction(chatbotId, fileId)
+    if (res.success) {
+      toast.success("File deleted")
+      await loadFiles({ silent: true })
+    } else {
+      toast.error(res.error?.message || "Failed to delete file")
+    }
+    setDeletingId(null)
   }
 
   return (
@@ -468,6 +495,8 @@ export default function KnowledgeBaseFilesPage() {
                             size="icon"
                             variant="ghost"
                             className="h-8 w-8 rounded-lg text-destructive hover:text-destructive"
+                            disabled={!!deletingId}
+                            onClick={() => handleDelete(file)}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -522,7 +551,13 @@ export default function KnowledgeBaseFilesPage() {
                   </div>
 
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
-                    <Button size="sm" variant="destructive" className="w-full sm:w-auto rounded-xl">
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      className="w-full sm:w-auto rounded-xl"
+                      disabled={!!deletingId}
+                      onClick={() => handleDelete(file)}
+                    >
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete
                     </Button>

@@ -12,6 +12,7 @@ export type ChatbotFileResponse = {
 
   // name / filename
   name?: string
+  original_file_name?: string
   filename?: string
   file_name?: string
 
@@ -39,4 +40,3 @@ export type ChatbotFileResponse = {
 
 export const ALLOWED_EXTS = ["pdf", "doc", "docx", "txt"] as const
 export type AllowedExt = (typeof ALLOWED_EXTS)[number]
-

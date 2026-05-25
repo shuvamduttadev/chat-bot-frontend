@@ -18,3 +18,11 @@ export async function getChatbotFiles(
   })
 }
 
+export async function deleteChatbotFile(
+  chatbotId: string,
+  fileId: string
+): Promise<ApiResponse<ChatbotFileResponse>> {
+  return apiClient<ChatbotFileResponse>(`/v1/chatbot/files/${chatbotId}/${fileId}`, {
+    method: "DELETE",
+  })
+}

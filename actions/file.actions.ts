@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import type { ApiResponse } from "@/lib/api"
-import { getChatbotFiles, uploadChatbotFiles } from "@/services/file.service"
+import { deleteChatbotFile, getChatbotFiles, uploadChatbotFiles } from "@/services/file.service"
 import { ALLOWED_EXTS, type ChatbotFileResponse } from "@/types/file.types"
 
 function extFromName(name: string): string {
@@ -49,6 +49,24 @@ export async function uploadChatbotFilesAction(
   }
 
   const res = await uploadChatbotFiles(formData)
+  if (res.success) {
+    revalidatePath(`/app/${chatbotId}/files`)
+  }
+  return res
+}
+
+export async function deleteChatbotFileAction(
+  chatbotId: string,
+  fileId: string
+): Promise<ApiResponse<ChatbotFileResponse>> {
+  if (!chatbotId) {
+    return { success: false, error: { code: "VALIDATION", message: "chatbotId is required" } }
+  }
+  if (!fileId) {
+    return { success: false, error: { code: "VALIDATION", message: "fileId is required" } }
+  }
+
+  const res = await deleteChatbotFile(chatbotId, fileId)
   if (res.success) {
     revalidatePath(`/app/${chatbotId}/files`)
   }
