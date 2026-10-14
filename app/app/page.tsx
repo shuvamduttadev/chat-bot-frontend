@@ -32,7 +32,6 @@ import {
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage,
 } from "@/components/ui/avatar"
 
 import { Input } from "@/components/ui/input"
@@ -49,11 +48,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { getChatbotsAction, createChatbotAction } from "@/actions/chatbot.actions"
+import { logoutAction } from "@/actions/auth.actions"
 import type { ChatbotResponse } from "@/types/chatbot.types"
 import { format } from "date-fns"
 
 export default function DashboardPage() {
   const [apps, setApps] = useState<ChatbotResponse[]>([])
+  const [profile, setProfile] = useState<{ name: string; email: string } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
@@ -80,6 +81,13 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchApps()
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    void fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((user: { name: string; email: string } | null) => setProfile(user))
+      .catch(() => {})
   }, [])
 
   const handleCreateApp = async () => {
@@ -175,14 +183,13 @@ export default function DashboardPage() {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="rounded-full">
                   <Avatar>
-                    <AvatarImage src="https://github.com/shadcn.png" alt="User" />
-                    <AvatarFallback>LR</AvatarFallback>
+                    <AvatarFallback>{profile?.name?.[0]?.toUpperCase() ?? "U"}</AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-40" align="end">
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuLabel>{profile?.email ?? "My Account"}</DropdownMenuLabel>
                   <DropdownMenuItem>
                     <BadgeCheckIcon />
                     Account
@@ -224,7 +231,7 @@ export default function DashboardPage() {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem className="text-red-600">
+                  <DropdownMenuItem className="text-red-600" onSelect={() => void logoutAction()}>
                      <LogOutIcon />
                     Log out
                     {/* <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut> */}

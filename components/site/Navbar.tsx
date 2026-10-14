@@ -1,122 +1,66 @@
-"use client";
+"use client"
 
-import { Button } from "@/components/ui/button";
-import { Users, Menu, X } from "lucide-react";
-import { useState, useEffect } from "react";
-import { createPortal } from "react-dom";
-import Link from "next/link";
+import { useState } from "react"
+import Link from "next/link"
+import { ArrowUpRight, Menu, X } from "lucide-react"
+import { ThemeSwitch } from "@/components/theme-switch"
 
-const links = ["Pricing", "Blog", "Download", "Customers", "Contact"];
+const links = [
+  { label: "Features", href: "#features" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "Integrations", href: "#integrations" },
+  { label: "Stories", href: "#customers" },
+  { label: "FAQ", href: "#faq" },
+]
 
-const Navbar = () => {
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
 
   return (
-    <>
-      <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-background/70 border-b border-border/50">
-        <nav className="container flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
-            <Users className="h-5 w-5" strokeWidth={2.25} />
-            Beside
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+      <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-5 px-5 sm:px-8" aria-label="Main navigation">
+        <Link href="/" className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-tight" onClick={() => setOpen(false)}>
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[#242938] text-sm font-bold text-white dark:bg-white dark:text-[#242938]">B</span>
+          Beside AI
+        </Link>
+
+        <div className="hidden items-center gap-7 lg:flex">
+          {links.map((link) => (
+            <a key={link.href} href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{link.label}</a>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3">
+          <ThemeSwitch />
+          <Link href="/login" className="hidden px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline-flex">Sign in</Link>
+          <Link href="/signup" className="hidden h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-semibold text-background transition-opacity hover:opacity-85 sm:inline-flex">
+            Get started <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
-          <div className="hidden md:flex items-center gap-8">
-            {links.map((l) => (
-              <a key={l} href={`#${l.toLowerCase()}`} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                {l}
-              </a>
+          <button
+            type="button"
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            aria-controls="mobile-nav"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+            className="flex size-9 items-center justify-center rounded-lg border border-border text-foreground lg:hidden"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </nav>
+      {open && (
+        <div id="mobile-nav" className="border-t border-border bg-background px-5 pb-6 pt-3 shadow-lg lg:hidden">
+          <div className="mx-auto flex max-w-6xl flex-col">
+            {links.map((link) => (
+              <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="border-b border-border/70 py-3 text-sm font-medium">{link.label}</a>
             ))}
-          </div>
-          <div className="hidden md:flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm" className="rounded-full">
-              <Link href="/login">Log in</Link>
-            </Button>
-            <Button asChild size="sm" className="rounded-full">
-              <Link href="/signup">Sign up</Link>
-            </Button>
-          </div>
-          <div className="md:hidden flex items-center gap-3">
-            <Button asChild size="sm" className="rounded-full px-4 h-9">
-              <Link href="/signup">Try for Free</Link>
-            </Button>
-            {!open && (
-              <button onClick={() => setOpen(true)} aria-label="Open menu" className="p-1">
-                <Menu className="h-6 w-6" />
-              </button>
-            )}
-            {open && (
-              <button onClick={() => setOpen(false)} aria-label="Close menu" className="p-1">
-                <X className="h-6 w-6" />
-              </button>
-            )}
-          </div>
-        </nav>
-      </header>
-
-      {/* ✅ Portal renders directly into document.body, fully escaping
-           the header's stacking context so fixed positioning works correctly */}
-      {open && createPortal(
-        <div
-          className="fixed inset-0 z-[9999] bg-white/80 backdrop-blur-xl"
-          style={{ WebkitBackdropFilter: "blur(24px)" }} // ✅ Safari fix
-        >
-          {/* Navbar row */}
-          <div className="h-16 border-b border-border/50 flex items-center px-4">
-            <div className="w-full flex items-center justify-between">
-              <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-2 font-semibold text-lg">
-                <Users className="h-5 w-5" strokeWidth={2.25} />
-                Beside
-              </Link>
-              <div className="flex items-center gap-3">
-                <Button asChild size="sm" className="rounded-full px-4 h-9">
-                  <Link href="/signup" onClick={() => setOpen(false)}>
-                    Try for Free
-                  </Link>
-                </Button>
-                <button onClick={() => setOpen(false)} aria-label="Close menu" className="p-1">
-                  <X className="h-6 w-6" />
-                </button>
-              </div>
+            <div className="flex gap-3 pt-5 sm:hidden">
+              <Link href="/login" onClick={() => setOpen(false)} className="flex h-10 flex-1 items-center justify-center rounded-lg border border-border text-sm font-semibold">Sign in</Link>
+              <Link href="/signup" onClick={() => setOpen(false)} className="flex h-10 flex-1 items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background">Get started</Link>
             </div>
           </div>
-
-          {/* Nav links */}
-          <div className="px-6 pt-10 pb-12">
-            <nav className="flex flex-col gap-8">
-              {links.map((l) => (
-                <a
-                  key={l}
-                  href={`#${l.toLowerCase()}`}
-                  onClick={() => setOpen(false)}
-                  className="text-4xl font-semibold tracking-tight text-foreground"
-                >
-                  {l}
-                </a>
-              ))}
-            </nav>
-
-            <div className="mt-10 flex items-center gap-3">
-              <Button asChild variant="outline" className="rounded-full border-border/60">
-                <Link href="/login" onClick={() => setOpen(false)}>
-                  Log in
-                </Link>
-              </Button>
-              <Button asChild className="rounded-full">
-                <Link href="/signup" onClick={() => setOpen(false)}>
-                  Sign up
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>,
-        document.body
+        </div>
       )}
-    </>
-  );
-};
-
-export default Navbar;
+    </header>
+  )
+}

@@ -1,165 +1,69 @@
-import { Button } from "@/components/ui/button";
-import { Users, Play, Star, Search, Plus, Phone, Upload, MessageCircle, Sun, Calendar as CalIcon, Inbox, Grid3x3, Contact, Settings } from "lucide-react";
+import Link from "next/link"
+import { ArrowRight, Check, CircleHelp, FileText, Link2, MessageCircle, Send, Sparkles } from "lucide-react"
 
-const Hero = () => {
+export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-background">
-      <div className="container pt-12 pb-20 md:pt-20 md:pb-28">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-          {/* Left: copy */}
-          <div className="max-w-xl lg:pl-8">
-            <div className="h-14 w-14 rounded-2xl border border-border bg-card flex items-center justify-center shadow-soft mb-8">
-              <Users className="h-7 w-7 text-foreground" strokeWidth={2.25} />
-            </div>
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
-              The modern<br />business carrier
-            </h1>
-            <p className="mt-6 text-2xl md:text-3xl">
-              <span className="text-muted-foreground/60">for </span>
-              <span className="bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent font-medium">individuals &amp; teams</span>
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" className="rounded-full px-8 h-12 text-base">
-                Try for Free
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-full px-8 h-12 text-base border-border">
-                Contact sales
-              </Button>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground">
-              Available on iOS, Android, macOS, Web.
-            </p>
+    <section className="relative overflow-hidden border-b border-border/70 bg-[#f7f8fa] dark:bg-[#0c0e12]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_72%_35%,rgba(99,102,241,0.13),transparent_44%)] dark:bg-[radial-gradient(ellipse_at_72%_35%,rgba(99,102,241,0.16),transparent_44%)]" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 sm:px-8 md:py-28 lg:grid-cols-[1.03fr_0.97fr] lg:gap-16 lg:py-32">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:border-indigo-400/20 dark:bg-indigo-400/10 dark:text-indigo-300">
+            <Sparkles className="size-3.5" /> AI support, made simple
+          </span>
+          <h1 className="mt-7 max-w-[620px] text-[clamp(2.75rem,5.5vw,4.75rem)] font-semibold leading-[1.06] tracking-[-0.045em]">
+            A helpful answer, <span className="text-indigo-600 dark:text-indigo-400">every time.</span>
+          </h1>
+          <p className="mt-6 max-w-[520px] text-base leading-8 text-muted-foreground sm:text-lg">
+            Create an AI assistant that knows your business. Bring your content together, shape the experience, and be there when customers need you.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Link href="/signup" className="inline-flex h-12 items-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400">
+              Create your assistant <ArrowRight className="size-4" />
+            </Link>
+            <a href="#features" className="inline-flex h-12 items-center rounded-xl border border-border bg-card px-6 text-sm font-semibold transition-colors hover:bg-muted">Explore features</a>
+          </div>
+          <div className="mt-11 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-2"><Check className="size-4 text-indigo-600 dark:text-indigo-400" /> Add your knowledge</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-4 text-indigo-600 dark:text-indigo-400" /> Match your brand</span>
+            <span className="inline-flex items-center gap-2"><Check className="size-4 text-indigo-600 dark:text-indigo-400" /> Share anywhere</span>
+          </div>
+        </div>
 
-            <div className="mt-12 border-t border-dashed border-border pt-6">
-              <p className="font-semibold text-foreground">
-                Built for the real economy. Trusted by 20k+ businesses.
-              </p>
-              <div className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <Star className="h-4 w-4 fill-foreground text-foreground" />
-                  <span className="text-foreground font-medium">4.8 stars</span>
-                </span>
-                <span className="text-border">|</span>
-                <span>7,400 reviews</span>
+        <div className="relative mx-auto w-full max-w-[530px] lg:mx-0">
+          <div className="rounded-[28px] border border-border bg-card p-4 shadow-[0_30px_90px_-45px_rgba(15,23,42,0.45)] dark:shadow-[0_30px_90px_-45px_rgba(0,0,0,0.95)] sm:p-6">
+            <div className="flex items-center justify-between border-b border-border pb-4">
+              <div className="flex items-center gap-3">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-600 text-white"><Sparkles className="size-5" /></div>
+                <div><p className="text-sm font-semibold">Beside assistant</p><p className="text-xs text-muted-foreground">Here whenever you need help</p></div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300"><span className="size-1.5 rounded-full bg-emerald-500" /> Online</span>
+            </div>
+            <div className="space-y-5 px-1 py-8 sm:py-10">
+              <div className="flex justify-end"><p className="max-w-[78%] rounded-2xl rounded-br-md bg-muted px-4 py-3 text-sm">How can I get started?</p></div>
+              <div className="flex items-start gap-3">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white"><Sparkles className="size-4" /></div>
+                <div className="max-w-[82%] rounded-2xl rounded-tl-md border border-border bg-background px-4 py-3 text-sm leading-6 text-foreground">
+                  Welcome! Tell me what you&apos;re looking for, and I&apos;ll point you in the right direction.
+                  <div className="mt-3 border-t border-border pt-2 text-xs text-muted-foreground">Based on your knowledge base</div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2 pl-11 text-xs text-muted-foreground">
+                <span className="rounded-full border border-border px-3 py-1.5">Explore plans</span>
+                <span className="rounded-full border border-border px-3 py-1.5">Contact support</span>
               </div>
             </div>
-          </div>
-
-          {/* Right: phone mockup card */}
-          <div className="relative">
-            <div className="relative rounded-[2.5rem] bg-gradient-to-b from-secondary/50 to-background border border-border/60 p-8 md:p-10 shadow-soft">
-              <PhoneMockup />
-              <div className="mt-8 flex items-center justify-between">
-                <button className="flex items-center gap-3 text-sm font-medium">
-                  <span className="h-9 w-9 rounded-full bg-secondary flex items-center justify-center">
-                    <Play className="h-4 w-4 fill-foreground text-foreground ml-0.5" />
-                  </span>
-                  Watch demo
-                </button>
-                <span className="text-sm text-muted-foreground">1:24</span>
-              </div>
+            <div className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+              Ask anything... <Send className="size-4 text-indigo-600 dark:text-indigo-400" />
             </div>
           </div>
+          <div className="absolute -bottom-7 -left-6 hidden w-56 rounded-2xl border border-border bg-card p-4 shadow-xl sm:block">
+            <div className="mb-3 flex items-center gap-2 text-xs font-semibold"><CircleHelp className="size-4 text-indigo-600" /> Knowledge connected</div>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground"><FileText className="size-3.5" /> Help articles <Check className="ml-auto size-3.5 text-emerald-500" /></div>
+            <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Link2 className="size-3.5" /> Website pages <Check className="ml-auto size-3.5 text-emerald-500" /></div>
+          </div>
+          <div className="absolute -right-4 top-8 hidden size-10 items-center justify-center rounded-xl border border-border bg-card shadow-lg sm:flex"><MessageCircle className="size-5 text-indigo-600" /></div>
         </div>
       </div>
     </section>
-  );
-};
-
-const PhoneMockup = () => {
-  return (
-    <div className="mx-auto w-full max-w-[280px]">
-      <div className="relative rounded-[2.5rem] bg-card border-[10px] border-foreground shadow-elegant overflow-hidden aspect-[9/19]">
-        {/* Status bar */}
-        <div className="flex items-center justify-between px-6 pt-3 pb-1 text-[11px] font-semibold">
-          <span>9:41</span>
-          <div className="h-5 w-20 rounded-full bg-foreground" />
-          <span className="text-[10px]">●●● 📶</span>
-        </div>
-
-        {/* Header */}
-        <div className="px-4 pt-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-full bg-purple-500 flex items-center justify-center">
-              <CalIcon className="h-3.5 w-3.5 text-white" />
-            </div>
-            <span className="font-semibold text-sm">Jeff's Cars</span>
-          </div>
-          <div className="h-7 w-7 rounded-full bg-foreground flex items-center justify-center">
-            <Plus className="h-4 w-4 text-background" />
-          </div>
-        </div>
-
-        {/* Search */}
-        <div className="px-4 mt-3">
-          <div className="flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5">
-            <Search className="h-3 w-3 text-muted-foreground" />
-            <span className="text-[10px] text-muted-foreground">Search or Ask Beside</span>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="px-4 mt-3 flex gap-1.5 overflow-hidden">
-          {["All", "Unread", "Memo", "Archived", "Ask"].map((t, i) => (
-            <span key={t} className={`text-[9px] px-2 py-0.5 rounded-full ${i === 0 ? "bg-secondary" : "border border-border"}`}>
-              {t}
-            </span>
-          ))}
-        </div>
-
-        {/* List */}
-        <div className="px-4 mt-3 space-y-2.5">
-          <Row icon={<Phone className="h-3.5 w-3.5" />} title="(424) 655-2220" sub="Share with anyone" right={<Upload className="h-3 w-3" />} />
-          <Row
-            icon={<div className="h-7 w-7 rounded-full bg-gradient-to-br from-blue-500 via-orange-400 to-yellow-300" />}
-            title="Ask Beside"
-            sub="Ask your history anything"
-            right={<MessageCircle className="h-3 w-3" />}
-            iconBare
-          />
-          <Row
-            icon={<div className="h-7 w-7 rounded-full bg-amber-400 flex items-center justify-center"><Sun className="h-4 w-4 text-white" /></div>}
-            title="Today's Recap"
-            sub="Scheduled for this evening"
-            right={<Play className="h-3 w-3" />}
-            iconBare
-          />
-          <Row icon={<Contact className="h-3.5 w-3.5" />} title="(424) 456-3545" sub="Design Meeting" right={<Phone className="h-3 w-3" />} />
-        </div>
-
-        {/* Bottom nav */}
-        <div className="absolute bottom-0 inset-x-0 bg-card border-t border-border px-3 py-2 flex justify-between text-[8px] text-muted-foreground">
-          {[
-            { icon: <Inbox className="h-3.5 w-3.5" />, l: "Inbox" },
-            { icon: <Phone className="h-3.5 w-3.5" />, l: "Calls" },
-            { icon: <Grid3x3 className="h-3.5 w-3.5" />, l: "Dial" },
-            { icon: <Contact className="h-3.5 w-3.5" />, l: "Contacts" },
-            { icon: <Settings className="h-3.5 w-3.5" />, l: "Settings" },
-          ].map((n) => (
-            <div key={n.l} className="flex flex-col items-center gap-0.5">
-              {n.icon}
-              <span>{n.l}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const Row = ({ icon, title, sub, right, iconBare = false }: { icon: React.ReactNode; title: string; sub: string; right: React.ReactNode; iconBare?: boolean }) => (
-  <div className="flex items-center gap-2.5">
-    {iconBare ? icon : (
-      <div className="h-7 w-7 rounded-full bg-secondary flex items-center justify-center text-foreground">
-        {icon}
-      </div>
-    )}
-    <div className="flex-1 min-w-0">
-      <p className="text-[11px] font-semibold leading-tight truncate">{title}</p>
-      <p className="text-[9px] text-muted-foreground truncate">{sub}</p>
-    </div>
-    <span className="text-muted-foreground">{right}</span>
-  </div>
-);
-
-export default Hero;
+  )
+}

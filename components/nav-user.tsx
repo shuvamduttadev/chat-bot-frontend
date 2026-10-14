@@ -1,6 +1,7 @@
 "use client"
 import * as React from "react"
 import { useTheme } from "next-themes"
+import { logoutAction } from "@/actions/auth.actions"
 
 import {
   Avatar,
@@ -26,7 +27,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { ChevronsUpDownIcon, SparklesIcon, BadgeCheckIcon, CreditCardIcon, BellIcon, LogOutIcon, Sun, Moon, Monitor, Check } from "lucide-react"
+import { ChevronsUpDownIcon, BadgeCheckIcon, LogOutIcon, Sun, Moon, Monitor, Check } from "lucide-react"
 
 export function NavUser({
   user,
@@ -134,7 +135,7 @@ export function NavUser({
               </DropdownMenuSub>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-red-600">
+            <DropdownMenuItem className="text-red-600" onSelect={() => void logoutAction()}>
               <LogOutIcon />
               Log out
             </DropdownMenuItem>

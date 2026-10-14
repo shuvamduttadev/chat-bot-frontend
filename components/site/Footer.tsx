@@ -1,61 +1,26 @@
-// import { Button } from "@/components/ui/button";
-import { Calendar } from "lucide-react";
+import Link from "next/link"
+import { ArrowRight, Sparkles } from "lucide-react"
 
-const cols = [
-  { title: "Solutions", items: ["Individuals", "Teams", "Enterprise", "Developers"] },
-  { title: "Use cases", items: ["Sales", "Recruiting", "Customer success", "Education"] },
-  { title: "Resources", items: ["Blog", "Help center", "Guides", "Status"] },
-  { title: "Company", items: ["About", "Careers", "Press", "Contact"] },
-];
+const columns = [
+  { title: "Explore", links: [{ label: "Features", href: "#features" }, { label: "Getting started", href: "#pricing" }, { label: "Knowledge", href: "#integrations" }] },
+  { title: "Learn", links: [{ label: "Use cases", href: "#customers" }, { label: "FAQ", href: "#faq" }] },
+  { title: "Account", links: [{ label: "Sign in", href: "/login" }, { label: "Create account", href: "/signup" }] },
+]
 
-const Footer = () => (
-  <footer className="border-t border-border bg-secondary/30">
-    <div className="container py-16">
-      {/* <div className="grid md:grid-cols-2 gap-10 items-center pb-12 border-b border-border">
-        <div>
-          <h3 className="text-3xl md:text-4xl font-bold">Smarter, simpler scheduling</h3>
-          <p className="mt-3 text-muted-foreground">A fully customizable scheduling experience for individuals and teams.</p>
+export default function Footer() {
+  return (
+    <footer className="border-t border-border bg-background px-5 sm:px-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col gap-5 border-b border-border py-12 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="text-2xl font-semibold tracking-tight">Ready to make support feel simpler?</h2><p className="mt-2 text-sm text-muted-foreground">Create an assistant that grows with your knowledge.</p></div>
+          <Link href="/signup" className="inline-flex h-11 w-fit items-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700">Get started <ArrowRight className="size-4" /></Link>
         </div>
-        <div className="flex md:justify-end gap-3">
-          <Button size="lg" variant="outline" className="rounded-full">Log in</Button>
-          <Button size="lg" className="rounded-full">Sign up</Button>
+        <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+          <div><Link href="/" className="inline-flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-indigo-600 text-white"><Sparkles className="size-4" /></span>Beside AI</Link><p className="mt-4 max-w-xs text-sm leading-7 text-muted-foreground">Helpful answers, closer to the people who need them.</p></div>
+          {columns.map((column) => <div key={column.title}><h3 className="text-sm font-semibold">{column.title}</h3><ul className="mt-4 space-y-3">{column.links.map((link) => <li key={link.label}><Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{link.label}</Link></li>)}</ul></div>)}
         </div>
-      </div> */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-8 py-12">
-        <div className="col-span-2 md:col-span-1">
-          <div className="flex items-center gap-2 font-semibold">
-            <div className="h-8 w-8 rounded-lg gradient-blue flex items-center justify-center">
-              <Calendar className="h-4 w-4 text-foreground" />
-            </div>
-            Slottr
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground max-w-[200px]">
-            Built for the new economy. Trusted by 20k+ businesses.
-          </p>
-        </div>
-        {cols.map((c) => (
-          <div key={c.title}>
-            <div className="text-sm font-semibold mb-3">{c.title}</div>
-            <ul className="space-y-2">
-              {c.items.map((i) => (
-                <li key={i}>
-                  <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{i}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div className="border-t border-border py-6 text-xs text-muted-foreground">© {new Date().getFullYear()} Beside AI. All rights reserved.</div>
       </div>
-      <div className="pt-8 border-t border-border flex flex-col md:flex-row justify-between gap-4 text-xs text-muted-foreground">
-        <div>© 2026 Slottr, Inc. All rights reserved.</div>
-        <div className="flex gap-6">
-          <a href="#" className="hover:text-foreground">Privacy</a>
-          <a href="#" className="hover:text-foreground">Terms</a>
-          <a href="#" className="hover:text-foreground">Cookies</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-);
-
-export default Footer;
+    </footer>
+  )
+}

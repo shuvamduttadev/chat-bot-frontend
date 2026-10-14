@@ -1,31 +1,28 @@
-const stats = [
-  { value: "26%", label: "increase in website bookings" },
-  { value: "143%", label: "increase in client outreach" },
-  { value: "20%", label: "more sales meetings held" },
-  { value: "80%", label: "more team productivity" },
-];
+const steps = [
+  { number: "01", title: "Add your content", description: "Give your assistant the pages, files, and text it should know." },
+  { number: "02", title: "Make it yours", description: "Choose a look that feels consistent with your brand." },
+  { number: "03", title: "Share your assistant", description: "Put helpful answers within reach of your visitors." },
+  { number: "04", title: "Keep improving", description: "Use conversations to see what people need next." },
+]
 
-const Stats = () => (
-  <section className="py-20 md:py-28 bg-secondary/40">
-    <div className="container">
-      <div className="grid md:grid-cols-3 gap-10 items-start">
-        <div className="md:col-span-2">
-          <h2 className="text-3xl md:text-5xl font-bold max-w-md">See how businesses grow with Slottr</h2>
+export default function Stats() {
+  return (
+    <section className="border-y border-border bg-[#f7f8fa] px-5 py-20 dark:bg-[#0c0e12] sm:px-8 md:py-24">
+      <div className="mx-auto max-w-6xl">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">A simpler workflow</p><h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">From your knowledge to their answer.</h2></div>
+          <p className="max-w-sm text-sm leading-7 text-muted-foreground">Everything you need to get an assistant ready, presented in four clear steps.</p>
         </div>
-        <p className="text-muted-foreground text-sm md:pt-4">
-          Learn how thousands of teams are using our scheduling automation platform to create real value for their customers.
-        </p>
+        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step) => (
+            <div key={step.number} className="rounded-2xl border border-border bg-card p-6">
+              <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{step.number}</span>
+              <h3 className="mt-8 text-lg font-semibold">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mt-14">
-        {stats.map((s) => (
-          <div key={s.label}>
-            <div className="text-4xl md:text-5xl font-bold tracking-tight">{s.value}</div>
-            <div className="mt-2 text-sm text-muted-foreground max-w-[180px]">{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
-export default Stats;
+    </section>
+  )
+}

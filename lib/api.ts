@@ -112,17 +112,11 @@ export async function apiClient<T>(
           payloadObj.error.code === "INVALID_TOKEN")))
 
   if (isUnauthorized) {
-    try {
-      const cookieStore = await cookies()
-      cookieStore.delete(tokenCookieName)
-    } catch {
-      // Silently ignore if cookies cannot be modified during render
-    }
     return {
       success: false,
       error: {
-        code: "UNAUTHORIZED",
-        message: "Session expired. Please log in again.",
+        code: "BACKEND_UNAUTHORIZED",
+        message: "The chatbot API does not recognize this app's session yet.",
       },
     }
   }

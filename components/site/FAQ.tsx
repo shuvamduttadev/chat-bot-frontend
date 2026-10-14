@@ -1,35 +1,22 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 
 const faqs = [
-  {
-    q: "Do I need an account to use Slottr?",
-    a: "Yes. Creating an account is free and gives you access to all the essential scheduling tools, calendar integrations, and reminder automations.",
-  },
-  { q: "Where can I download the latest version of Slottr?", a: "Slottr runs entirely in the browser. Native iOS and Android apps are available on the App Store and Google Play." },
-  { q: "How do I upgrade my subscription plan?", a: "Visit your account settings and choose the plan that suits you. Upgrades take effect immediately and prorate your billing." },
-  { q: "How do I share my screen?", a: "Slottr integrates with Zoom, Google Meet, and Microsoft Teams — screen sharing is handled by your meeting provider of choice." },
-  { q: "Can I cancel anytime?", a: "Absolutely. You can cancel your subscription at any time directly from your billing settings. No questions asked." },
-];
+  { q: "What can I use Beside AI for?", a: "Use it to help visitors find answers about your products, documentation, and common support questions." },
+  { q: "What information can I add?", a: "You can add website links, files, and written content to give your assistant useful context." },
+  { q: "Can I change how my assistant looks?", a: "Yes. The workspace includes appearance options so the assistant can fit your brand." },
+  { q: "Can I review conversations?", a: "Yes. Conversation history helps you see what visitors ask and identify content to improve." },
+  { q: "How do I create an account?", a: "Sign up with an email and password, or continue with Google. Google sign-in requires the site owner to configure Google OAuth credentials." },
+]
 
-const FAQ = () => (
-  <section className="py-20 md:py-28">
-    <div className="container max-w-3xl">
-      <h2 className="text-3xl md:text-5xl font-bold text-center">Frequently asked questions</h2>
-      <p className="mt-4 text-center text-muted-foreground">
-        Find answers about scheduling, pricing, updates, and support.
-      </p>
-      <div className="mt-12 bg-card rounded-3xl border border-border/50 shadow-soft p-2">
-        <Accordion type="single" collapsible className="w-full">
-          {faqs.map((f, i) => (
-            <AccordionItem key={i} value={`item-${i}`} className="px-6 border-border/50 last:border-0">
-              <AccordionTrigger className="text-left text-base font-medium hover:no-underline">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-            </AccordionItem>
-          ))}
+export default function FAQ() {
+  return (
+    <section id="faq" className="scroll-mt-20 border-t border-border bg-[#f7f8fa] px-5 py-24 dark:bg-[#0c0e12] sm:px-8 md:py-32">
+      <div className="mx-auto max-w-3xl">
+        <div className="text-center"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">Questions & answers</p><h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em] sm:text-5xl">Frequently asked questions.</h2><p className="mt-4 text-sm leading-7 text-muted-foreground">A few useful things to know before you begin.</p></div>
+        <Accordion type="single" collapsible className="mt-12 rounded-[24px] border border-border bg-card px-5 sm:px-7">
+          {faqs.map((faq, index) => <AccordionItem key={faq.q} value={`faq-${index}`} className="last:border-0"><AccordionTrigger className="py-5 text-left text-sm font-semibold hover:no-underline sm:text-base">{faq.q}</AccordionTrigger><AccordionContent className="pb-5 text-sm leading-7 text-muted-foreground">{faq.a}</AccordionContent></AccordionItem>)}
         </Accordion>
       </div>
-    </div>
-  </section>
-);
-
-export default FAQ;
+    </section>
+  )
+}

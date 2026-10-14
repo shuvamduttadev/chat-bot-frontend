@@ -18,7 +18,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import {
-  GalleryVerticalEndIcon,
   Bot,
   Settings,
   LayoutDashboardIcon,
@@ -87,6 +86,15 @@ function NavLink({
 
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const [user, setUser] = React.useState(data.user)
+  React.useEffect(() => {
+    void fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((profile: { name: string; email: string } | null) => {
+        if (profile) setUser({ ...profile, avatar: "" })
+      })
+      .catch(() => {})
+  }, [])
   const params = useParams()
   const id = params.id as string
   const base = `/app/${id}`
@@ -148,7 +156,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
 
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

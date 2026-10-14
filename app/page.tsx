@@ -1,33 +1,25 @@
-"use client"
-import Navbar from "@/components/site/Navbar";
-import Hero from "@/components/site/Hero";
-import Features from "@/components/site/Features";
-import Stats from "@/components/site/Stats";
-import Pricing from "@/components/site/Pricing";
-import Testimonials from "@/components/site/Testimonials";
-import Integrations from "@/components/site/Integrations";
-import TryFree from "@/components/site/TryFree";
-import CustomerStory from "@/components/site/CustomerStory";
-import FAQ from "@/components/site/FAQ";
-import Footer from "@/components/site/Footer";
-import { useEffect } from "react";
+import type { Metadata } from "next"
+import Navbar from "@/components/site/Navbar"
+import Hero from "@/components/site/Hero"
+import Features from "@/components/site/Features"
+import Stats from "@/components/site/Stats"
+import Pricing from "@/components/site/Pricing"
+import Testimonials from "@/components/site/Testimonials"
+import Integrations from "@/components/site/Integrations"
+import TryFree from "@/components/site/TryFree"
+import CustomerStory from "@/components/site/CustomerStory"
+import FAQ from "@/components/site/FAQ"
+import Footer from "@/components/site/Footer"
 
-export default function Index() {
-  useEffect(() => {
-    document.title = "Slottr — Smarter scheduling for modern teams";
-    const meta = document.querySelector('meta[name="description"]') || (() => {
-      const m = document.createElement("meta");
-      m.setAttribute("name", "description");
-      document.head.appendChild(m);
-      return m;
-    })();
-    meta.setAttribute("content", "Slottr is a fully customizable scheduling platform for individuals, teams, and modern companies. Get started free.");
-  }, []);
+export const metadata: Metadata = {
+  title: "Beside AI — Helpful answers, every time",
+  description: "Create an AI assistant that knows your business and helps visitors find the answers they need.",
+}
 
+export default function Home() {
   return (
     <main className="min-h-screen">
       <Navbar />
-      <h1 className="sr-only">Slottr — Smarter scheduling for modern teams</h1>
       <Hero />
       <Features />
       <Stats />
@@ -39,5 +31,5 @@ export default function Index() {
       <FAQ />
       <Footer />
     </main>
-  );
-};
+  )
+}

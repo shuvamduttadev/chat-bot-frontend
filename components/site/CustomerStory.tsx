@@ -1,49 +1,27 @@
-import { Clock, ArrowRight } from "lucide-react";
+import Link from "next/link"
+import { ArrowRight, FileText, MessageCircle, Sparkles } from "lucide-react"
 
-const CustomerStory = () => {
+export default function CustomerStory() {
   return (
-    <section className="container py-20">
-      <div className="grid md:grid-cols-3 gap-5">
-        {/* Stat card with mesh gradient */}
-        <div className="relative rounded-2xl border border-border overflow-hidden p-8 min-h-[260px] flex flex-col justify-end">
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 30% 20%, hsl(48 100% 80%) 0%, transparent 50%), radial-gradient(circle at 80% 60%, hsl(220 100% 65%) 0%, transparent 55%), radial-gradient(circle at 20% 90%, hsl(340 90% 85%) 0%, transparent 50%), hsl(220 30% 96%)",
-            }}
-          />
-          <div className="relative">
-            <p className="text-6xl font-bold">2x</p>
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              Time saved
-            </p>
-          </div>
+    <section className="px-5 py-24 sm:px-8 md:py-32">
+      <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-[0.8fr_1.2fr]">
+        <div className="flex min-h-[310px] flex-col justify-between rounded-[24px] bg-indigo-600 p-8 text-white">
+          <Sparkles className="size-7" />
+          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-200">A better first impression</p><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Be there for the next question.</h2></div>
         </div>
-
-        {/* Testimonial */}
-        <div className="md:col-span-2 rounded-2xl border border-border bg-card p-8 md:p-10 flex flex-col">
-          <p className="text-xs font-bold tracking-wider">INTEGRAL PIANOS</p>
-          <p className="mt-6 text-2xl md:text-3xl font-semibold leading-snug max-w-xl">
-            "Before I had to break away ten minutes answering questions, now that has changed a lot."
-          </p>
-          <div className="mt-auto pt-8 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-full bg-gradient-to-br from-amber-200 to-orange-500" />
-              <div>
-                <p className="text-sm font-semibold">Michael Chudner</p>
-                <p className="text-xs text-muted-foreground">Founder at Integral Pianos</p>
-              </div>
-            </div>
-            <a href="#" className="text-sm font-semibold inline-flex items-center gap-1.5 hover:underline">
-              Customer story <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+        <div className="flex flex-col rounded-[24px] border border-border bg-card p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">A simple example</p>
+          <p className="mt-6 max-w-xl text-xl font-medium leading-9 sm:text-2xl">A visitor asks about setup. Your assistant finds the relevant guide, explains the first step, and leaves the conversation ready for your team to review.</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2"><MessageCircle className="size-3.5" /> Question</span>
+            <ArrowRight className="size-3.5" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2"><FileText className="size-3.5" /> Relevant content</span>
+            <ArrowRight className="size-3.5" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-2"><Sparkles className="size-3.5" /> Helpful answer</span>
           </div>
+          <Link href="/signup" className="mt-auto inline-flex items-center gap-2 pt-10 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Create your assistant <ArrowRight className="size-4" /></Link>
         </div>
       </div>
     </section>
-  );
-};
-
-export default CustomerStory;
+  )
+}
