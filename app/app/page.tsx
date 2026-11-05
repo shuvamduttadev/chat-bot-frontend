@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -36,8 +36,7 @@ import {
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowRight, BarChart3, FolderPlus, LogOut, Rocket, Sparkles, Settings, Sun, Moon, Monitor, Check, BadgeCheckIcon, LogOutIcon, Archive, Ban } from "lucide-react"
+import { ArrowRight, FolderPlus, Rocket, Sun, Moon, Monitor, Check, BadgeCheckIcon, LogOutIcon } from "lucide-react"
 
 import {
   Table,
@@ -47,7 +46,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { getChatbotsAction, createChatbotAction } from "@/actions/chatbot.actions"
+import { getUserChatbotsAction, createChatbotAction } from "@/actions/chatbot.actions"
 import { logoutAction } from "@/actions/auth.actions"
 import type { ChatbotResponse } from "@/types/chatbot.types"
 import { format } from "date-fns"
@@ -64,7 +63,7 @@ export default function DashboardPage() {
 
   async function fetchApps() {
     setIsLoading(true)
-    const response = await getChatbotsAction()
+    const response = await getUserChatbotsAction()
     if (response.success) {
       setApps(response.data)
     } else {
@@ -115,51 +114,6 @@ export default function DashboardPage() {
   const handleAppClick = (id: string) => {
     router.push(`/app/${id}`)
   }
-
-  const stats = useMemo(() => {
-    const counts = apps.reduce(
-      (acc, app) => {
-        const status = app.status?.toLowerCase() ?? "active"
-        if (status === "disabled") acc.disabled += 1
-        else if (status === "archived" || status === "archive") acc.archived += 1
-        else acc.active += 1
-        acc.total += 1
-        return acc
-      },
-      { total: 0, active: 0, disabled: 0, archived: 0 }
-    )
-
-    return [
-      {
-        label: "Total Apps",
-        value: counts.total,
-        icon: Rocket,
-        iconWrapClass:
-          "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400",
-      },
-      {
-        label: "Active Apps",
-        value: counts.active,
-        icon: Rocket,
-        iconWrapClass:
-          "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400",
-      },
-      {
-        label: "Disabled Apps",
-        value: counts.disabled,
-        icon: Rocket,
-        iconWrapClass:
-          "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400",
-      },
-      {
-        label: "Archived Apps",
-        value: counts.archived,
-        icon: Rocket,
-        iconWrapClass:
-          "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400",
-      },
-    ]
-  }, [apps])
 
   return (
     <>
@@ -246,25 +200,6 @@ export default function DashboardPage() {
 
       {/* Main Content */}
       <main className="container flex flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Stats Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <Card key={stat.label} className="border-border/50 bg-card/50 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                    <h3 className="text-2xl font-bold">{stat.value}</h3>
-                  </div>
-                  <div className={`rounded-full p-2 ${stat.iconWrapClass}`}>
-                    <stat.icon className="h-5 w-5" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
         <section className="rounded-3xl border border-border/50 bg-card/30 backdrop-blur-xl p-6 shadow-sm">
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -415,4 +350,3 @@ export default function DashboardPage() {
     </>
   )
 }
-

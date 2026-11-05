@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import type { ApiResponse } from "@/lib/api"
+import { getSession } from "@/lib/auth"
+import { prisma } from "@/lib/prisma"
 import {
   createChatbot,
   getChatbots,
@@ -23,6 +25,23 @@ import type {
 // Central helper to process chatbot API responses
 function handleAuthRedirect<T>(response: ApiResponse<T>): ApiResponse<T> {
   return response
+}
+
+export async function getUserChatbotsAction() {
+  const session = await getSession()
+  if (!session) {
+    return {
+      success: false as const,
+      error: { code: "UNAUTHORIZED", message: "Authentication required." },
+    }
+  }
+
+  const chatbots = await prisma.chatbot.findMany({
+    where: { userId: session.userId },
+    orderBy: { createdAt: "desc" },
+  })
+
+  return { success: true as const, data: chatbots }
 }
 
 export async function getChatbotsAction() {
