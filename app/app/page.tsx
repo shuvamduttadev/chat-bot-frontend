@@ -48,11 +48,11 @@ import {
 } from "@/components/ui/table"
 import { getUserChatbotsAction, createChatbotAction } from "@/actions/chatbot.actions"
 import { logoutAction } from "@/actions/auth.actions"
-import type { ChatbotResponse } from "@/types/chatbot.types"
+import type { UserChatbot } from "@/types/chatbot.types"
 import { format } from "date-fns"
 
 export default function DashboardPage() {
-  const [apps, setApps] = useState<ChatbotResponse[]>([])
+  const [apps, setApps] = useState<UserChatbot[]>([])
   const [profile, setProfile] = useState<{ name: string; email: string } | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -101,7 +101,7 @@ export default function DashboardPage() {
       setNewAppName("")
       setIsDialogOpen(false)
       // Redirect to the new chatbot's page
-      router.push(`/app/${response.data.id}`)
+      router.push(`/app/${response.data.id}/settings`)
     } else {
       if (response.error?.code === "UNAUTHORIZED") {
         router.push("/login")
@@ -272,12 +272,9 @@ export default function DashboardPage() {
                             let iconWrapClass =
                               "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
 
-                            if (status === "disabled") {
+                            if (status === "paused") {
                               iconWrapClass =
                                 "bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400"
-                            } else if (status === "archived") {
-                              iconWrapClass =
-                                "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400"
                             }
 
                             return (
@@ -290,7 +287,7 @@ export default function DashboardPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground text-sm">
-                        {app.created_at ? format(new Date(app.created_at), "MMM d, yyyy") : "N/A"}
+                        {format(app.createdAt, "MMM d, yyyy")}
                       </TableCell>
                       <TableCell>
                         {(() => {
@@ -298,12 +295,9 @@ export default function DashboardPage() {
                           let styles = "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-900/20 dark:text-emerald-400"
                           let label = "Active"
 
-                          if (status === "disabled") {
+                          if (status === "paused") {
                             styles = "bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-900/20 dark:text-amber-400"
-                            label = "Disabled"
-                          } else if (status === "archived") {
-                            styles = "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-900/20 dark:text-red-400"
-                            label = "Archived"
+                            label = "Paused"
                           }
 
                           return (

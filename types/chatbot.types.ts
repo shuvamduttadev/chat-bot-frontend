@@ -22,6 +22,23 @@ export interface ChatbotResponse {
   behavior_settings?: ChatbotBehaviorSettings | null
 }
 
+export interface UserChatbot {
+  id: string
+  userId: string
+  name: string
+  agentName: string
+  avatarUrl: string | null
+  welcomeMessage: string | null
+  allowedDomains: string[]
+  status: string
+  createdAt: Date
+  updatedAt: Date
+}
+
+export type UserChatbotUpdate = Partial<
+  Pick<UserChatbot, "name" | "agentName" | "avatarUrl" | "welcomeMessage" | "allowedDomains" | "status">
+>
+
 export interface ChatbotCreateRequest {
   name: string
   model_name?: string | null

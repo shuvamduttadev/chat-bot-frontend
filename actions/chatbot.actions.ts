@@ -1,12 +1,10 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { redirect } from "next/navigation"
 import type { ApiResponse } from "@/lib/api"
 import { getSession } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import {
-  createChatbot,
   getChatbots,
   getChatbot,
   updateChatbot,
@@ -21,27 +19,50 @@ import type {
   ChatbotUISettingsUpdate,
   ChatbotBehaviorSettingsUpdate,
 } from "@/types/chatbot.types"
+import type { UserChatbot, UserChatbotUpdate } from "@/types/chatbot.types"
 
 // Central helper to process chatbot API responses
 function handleAuthRedirect<T>(response: ApiResponse<T>): ApiResponse<T> {
   return response
 }
 
-export async function getUserChatbotsAction() {
-  const session = await getSession()
-  if (!session) {
-    return {
-      success: false as const,
-      error: { code: "UNAUTHORIZED", message: "Authentication required." },
-    }
+function unauthorized<T>(): ApiResponse<T> {
+  return {
+    success: false,
+    error: { code: "UNAUTHORIZED", message: "Authentication required." },
   }
+}
+
+function isValidChatbotId(id: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+}
+
+export async function getUserChatbotsAction(): Promise<ApiResponse<UserChatbot[]>> {
+  const session = await getSession()
+  if (!session) return unauthorized()
 
   const chatbots = await prisma.chatbot.findMany({
     where: { userId: session.userId },
     orderBy: { createdAt: "desc" },
   })
 
-  return { success: true as const, data: chatbots }
+  return { success: true, data: chatbots }
+}
+
+export async function getUserChatbotAction(chatbotId: string): Promise<ApiResponse<UserChatbot>> {
+  const session = await getSession()
+  if (!session) return unauthorized()
+  if (!isValidChatbotId(chatbotId)) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
+  }
+
+  const chatbot = await prisma.chatbot.findFirst({
+    where: { id: chatbotId, userId: session.userId },
+  })
+  if (!chatbot) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
+  }
+  return { success: true, data: chatbot }
 }
 
 export async function getChatbotsAction() {
@@ -55,14 +76,112 @@ export async function getChatbotAction(chatbotId: string) {
 }
 
 export async function createChatbotAction(name: string) {
-  if (!name.trim()) {
-    return { success: false, error: { message: "Name is required" } }
+  const session = await getSession()
+  if (!session) return unauthorized<UserChatbot>()
+
+  const trimmedName = name.trim()
+  if (!trimmedName || trimmedName.length > 100) {
+    return {
+      success: false as const,
+      error: { code: "INVALID_NAME", message: "Name must be between 1 and 100 characters." },
+    }
   }
-  const response = await createChatbot({ name })
-  if (response.success) {
-    revalidatePath("/app")
+
+  const chatbot = await prisma.chatbot.create({
+    data: {
+      userId: session.userId,
+      name: trimmedName,
+      agentName: "AI Assistant",
+      welcomeMessage: "Hi! How can I help you today?",
+    },
+  })
+  revalidatePath("/app")
+  return { success: true as const, data: chatbot }
+}
+
+export async function updateUserChatbotAction(
+  chatbotId: string,
+  payload: UserChatbotUpdate,
+): Promise<ApiResponse<UserChatbot>> {
+  const session = await getSession()
+  if (!session) return unauthorized()
+  if (!isValidChatbotId(chatbotId)) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
   }
-  return handleAuthRedirect(response)
+
+  const data: UserChatbotUpdate = {}
+  if (payload.name !== undefined) {
+    const name = payload.name.trim()
+    if (!name || name.length > 100) {
+      return { success: false, error: { code: "INVALID_NAME", message: "Name must be between 1 and 100 characters." } }
+    }
+    data.name = name
+  }
+  if (payload.agentName !== undefined) {
+    const agentName = payload.agentName.trim()
+    if (!agentName || agentName.length > 100) {
+      return { success: false, error: { code: "INVALID_AGENT_NAME", message: "Agent name must be between 1 and 100 characters." } }
+    }
+    data.agentName = agentName
+  }
+  if (payload.avatarUrl !== undefined) {
+    const avatarUrl = payload.avatarUrl?.trim() || null
+    if (avatarUrl && !URL.canParse(avatarUrl)) {
+      return { success: false, error: { code: "INVALID_AVATAR_URL", message: "Enter a valid avatar URL." } }
+    }
+    data.avatarUrl = avatarUrl
+  }
+  if (payload.welcomeMessage !== undefined) {
+    data.welcomeMessage = payload.welcomeMessage?.trim() || null
+  }
+  if (payload.allowedDomains !== undefined) {
+    if (!Array.isArray(payload.allowedDomains) || payload.allowedDomains.some((domain) => typeof domain !== "string")) {
+      return { success: false, error: { code: "INVALID_DOMAINS", message: "Allowed domains must be a list of strings." } }
+    }
+    data.allowedDomains = [...new Set(payload.allowedDomains.map((domain) => domain.trim()).filter(Boolean))]
+  }
+  if (payload.status !== undefined) {
+    if (payload.status !== "active" && payload.status !== "paused") {
+      return { success: false, error: { code: "INVALID_STATUS", message: "Status must be active or paused." } }
+    }
+    data.status = payload.status
+  }
+  if (Object.keys(data).length === 0) {
+    return { success: false, error: { code: "EMPTY_UPDATE", message: "No chatbot changes were provided." } }
+  }
+
+  const updated = await prisma.chatbot.updateMany({
+    where: { id: chatbotId, userId: session.userId },
+    data,
+  })
+  if (updated.count === 0) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
+  }
+
+  const chatbot = await prisma.chatbot.findFirstOrThrow({
+    where: { id: chatbotId, userId: session.userId },
+  })
+  revalidatePath("/app")
+  revalidatePath(`/app/${chatbotId}`)
+  return { success: true, data: chatbot }
+}
+
+export async function deleteUserChatbotAction(chatbotId: string): Promise<ApiResponse<{ id: string }>> {
+  const session = await getSession()
+  if (!session) return unauthorized()
+  if (!isValidChatbotId(chatbotId)) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
+  }
+
+  const deleted = await prisma.chatbot.deleteMany({
+    where: { id: chatbotId, userId: session.userId },
+  })
+  if (deleted.count === 0) {
+    return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
+  }
+
+  revalidatePath("/app")
+  return { success: true, data: { id: chatbotId } }
 }
 
 export async function updateChatbotAction(
