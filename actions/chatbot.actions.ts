@@ -79,6 +79,12 @@ export async function createChatbotAction(name: string) {
   const session = await getSession()
   if (!session) return unauthorized<UserChatbot>()
 
+  if (typeof name !== "string") {
+    return {
+      success: false as const,
+      error: { code: "INVALID_NAME", message: "Name must be between 1 and 100 characters." },
+    }
+  }
   const trimmedName = name.trim()
   if (!trimmedName || trimmedName.length > 100) {
     return {
@@ -108,9 +114,15 @@ export async function updateUserChatbotAction(
   if (!isValidChatbotId(chatbotId)) {
     return { success: false, error: { code: "NOT_FOUND", message: "Chatbot not found." } }
   }
+  if (!payload || typeof payload !== "object") {
+    return { success: false, error: { code: "INVALID_INPUT", message: "Invalid chatbot settings." } }
+  }
 
   const data: UserChatbotUpdate = {}
   if (payload.name !== undefined) {
+    if (typeof payload.name !== "string") {
+      return { success: false, error: { code: "INVALID_NAME", message: "Name must be a string." } }
+    }
     const name = payload.name.trim()
     if (!name || name.length > 100) {
       return { success: false, error: { code: "INVALID_NAME", message: "Name must be between 1 and 100 characters." } }
@@ -118,6 +130,9 @@ export async function updateUserChatbotAction(
     data.name = name
   }
   if (payload.agentName !== undefined) {
+    if (typeof payload.agentName !== "string") {
+      return { success: false, error: { code: "INVALID_AGENT_NAME", message: "Agent name must be a string." } }
+    }
     const agentName = payload.agentName.trim()
     if (!agentName || agentName.length > 100) {
       return { success: false, error: { code: "INVALID_AGENT_NAME", message: "Agent name must be between 1 and 100 characters." } }
@@ -125,13 +140,19 @@ export async function updateUserChatbotAction(
     data.agentName = agentName
   }
   if (payload.avatarUrl !== undefined) {
+    if (payload.avatarUrl !== null && typeof payload.avatarUrl !== "string") {
+      return { success: false, error: { code: "INVALID_AVATAR_URL", message: "Avatar URL must be a string." } }
+    }
     const avatarUrl = payload.avatarUrl?.trim() || null
-    if (avatarUrl && !URL.canParse(avatarUrl)) {
+    if (avatarUrl && (!URL.canParse(avatarUrl) || !/^https?:\/\//i.test(avatarUrl))) {
       return { success: false, error: { code: "INVALID_AVATAR_URL", message: "Enter a valid avatar URL." } }
     }
     data.avatarUrl = avatarUrl
   }
   if (payload.welcomeMessage !== undefined) {
+    if (payload.welcomeMessage !== null && typeof payload.welcomeMessage !== "string") {
+      return { success: false, error: { code: "INVALID_WELCOME_MESSAGE", message: "Welcome message must be a string." } }
+    }
     data.welcomeMessage = payload.welcomeMessage?.trim() || null
   }
   if (payload.allowedDomains !== undefined) {
@@ -141,6 +162,9 @@ export async function updateUserChatbotAction(
     data.allowedDomains = [...new Set(payload.allowedDomains.map((domain) => domain.trim()).filter(Boolean))]
   }
   if (payload.status !== undefined) {
+    if (typeof payload.status !== "string") {
+      return { success: false, error: { code: "INVALID_STATUS", message: "Status must be a string." } }
+    }
     if (payload.status !== "active" && payload.status !== "paused") {
       return { success: false, error: { code: "INVALID_STATUS", message: "Status must be active or paused." } }
     }
