@@ -2,7 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Authentication and database
 
-Copy `.env.example` to `.env`, set `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_APP_URL`, then add `<NEXT_PUBLIC_APP_URL>/api/auth/google/callback` as an authorized redirect URI in Google Cloud Console. Use a PostgreSQL database. Password accounts require at least 12 characters. Google sign-in creates a separate account; an email already registered with a password cannot be linked automatically.
+Copy `.env.example` to `.env`, set `DATABASE_URL`, `SESSION_SECRET` (at least 32 random characters), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `NEXT_PUBLIC_APP_URL`, then add `<NEXT_PUBLIC_APP_URL>/api/auth/google/callback` as an authorized redirect URI in Google Cloud Console. Use a PostgreSQL database. Password accounts require at least 12 characters. Google sign-in creates a separate account; an email already registered with a password cannot be linked automatically.
 
 Run `npm run db:migrate` to apply the checked-in migration locally and regenerate Prisma Client. For production, run `npm run db:deploy`. `npm run db:push` is useful for a temporary development database but does not create migrations. `npm run db:studio` opens Prisma Studio.
 

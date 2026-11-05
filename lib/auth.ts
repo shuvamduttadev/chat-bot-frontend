@@ -1,8 +1,9 @@
-import { createHash, randomBytes } from "node:crypto"
+import { createHash } from "node:crypto"
 import { cookies } from "next/headers"
 import { prisma } from "@/lib/prisma"
+import { createSessionToken, SESSION_COOKIE, verifySessionToken } from "@/lib/session-token"
 
-export const SESSION_COOKIE = "session_token"
+export { SESSION_COOKIE }
 const SESSION_DAYS = 30
 
 function hashToken(token: string) {
@@ -10,8 +11,8 @@ function hashToken(token: string) {
 }
 
 export async function createSession(userId: string) {
-  const token = randomBytes(32).toString("base64url")
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000)
+  const token = await createSessionToken(userId, expiresAt)
   await prisma.session.create({ data: { tokenHash: hashToken(token), userId, expiresAt } })
   const cookieStore = await cookies()
   cookieStore.set(SESSION_COOKIE, token, {
@@ -26,8 +27,10 @@ export async function createSession(userId: string) {
 export async function getSession() {
   const token = (await cookies()).get(SESSION_COOKIE)?.value
   if (!token) return null
+  const payload = await verifySessionToken(token)
+  if (!payload?.sub) return null
   return prisma.session.findFirst({
-    where: { tokenHash: hashToken(token), expiresAt: { gt: new Date() } },
+    where: { tokenHash: hashToken(token), userId: payload.sub, expiresAt: { gt: new Date() } },
     include: { user: true },
   })
 }
